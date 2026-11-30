@@ -11,11 +11,13 @@ const redirect = vi.hoisted(() =>
 );
 const signInSocial = vi.hoisted(() => vi.fn());
 const getSession = vi.hoisted(() => vi.fn());
+const getSessionContext = vi.hoisted(() => vi.fn());
 const store = vi.hoisted(() => ({ has: vi.fn(), set: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("next/headers", () => ({ cookies: async () => store }));
 vi.mock("@/auth", () => ({ auth: { api: { signInSocial, getSession } } }));
+vi.mock("@/utils/auth.server", () => ({ getSessionContext }));
 
 const request = (path: string, cookie = "") =>
   new NextRequest(`https://app.test${path}`, { headers: cookie ? { cookie } : {} });
@@ -81,7 +83,7 @@ describe("logging in", () => {
   });
 
   it("asks Keycloak silently, from another application's switcher, whether the user is logged in", async () => {
-    getSession.mockResolvedValue(null);
+    getSessionContext.mockResolvedValue({ session: null, accessToken: null, roles: [] });
     signInSocial.mockResolvedValue({ url: "https://auth.test/authorize" });
 
     await expect(login(request("/api/auth/login?silent=1", "locale=en"))).rejects.toThrow(
@@ -94,17 +96,27 @@ describe("logging in", () => {
   });
 
   it("goes straight back when the user is already logged in here", async () => {
-    getSession.mockResolvedValue({ user: { id: "u" } });
+    getSessionContext.mockResolvedValue({ session: { user: { id: "u" } }, accessToken: "token", roles: [] });
 
     await expect(login(request("/api/auth/login?silent=1"))).rejects.toThrow(/^redirect:\/$/);
     expect(signInSocial).not.toHaveBeenCalled();
+  });
+
+  it("asks Keycloak again for a session whose access token can no longer be had", async () => {
+    // The Keycloak session has ended: the pages treat it as logged out, so going straight back would not log anyone in
+    getSession.mockResolvedValue({ user: { id: "u" } });
+    getSessionContext.mockResolvedValue({ session: null, accessToken: null, roles: [] });
+    signInSocial.mockResolvedValue({ url: "https://auth.test/authorize" });
+
+    await expect(login(request("/api/auth/login?silent=1"))).rejects.toThrow("redirect:https://auth.test/authorize");
+    expect(signInSocial.mock.calls[0][0].body.additionalParams).toMatchObject({ prompt: "none" });
   });
 
   it("shows Keycloak's login page when the user presses the button", async () => {
     signInSocial.mockResolvedValue({ url: "https://auth.test/authorize" });
 
     await expect(login(request("/api/auth/login"))).rejects.toThrow("redirect:");
-    expect(getSession).not.toHaveBeenCalled();
+    expect(getSessionContext).not.toHaveBeenCalled();
     expect(signInSocial.mock.calls[0][0].body.additionalParams).not.toHaveProperty("prompt");
     expect(signInSocial.mock.calls[0][0].body).not.toHaveProperty("errorCallbackURL");
   });
