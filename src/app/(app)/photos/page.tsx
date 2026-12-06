@@ -10,7 +10,7 @@ import { Page } from "@bloomper/fgv-web-ui/shell/page-header";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Home");
 
-  return publicMetadata({ title: t("photos"), description: (await getTranslations("Meta"))("description") });
+  return publicMetadata({ title: t("photos"), description: t("photosMetaDescription") });
 }
 
 /** Photos: the timeline of every item the viewer may see across albums, newest first (visitors: what is public). */

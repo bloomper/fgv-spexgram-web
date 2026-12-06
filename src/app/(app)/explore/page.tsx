@@ -7,10 +7,15 @@ import { HomeSection } from "@/components/home-section";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { getExplore } from "@/lib/gram/gram.server";
 import { getViewer } from "@/lib/gram/viewer.server";
+import { publicMetadata } from "@/lib/gram/metadata.server";
 import { kindName } from "@/utils/format";
 import { decadesOf } from "@/utils/filters";
 
-export const metadata: Metadata = { robots: { index: true, follow: true } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Explore");
+
+  return publicMetadata({ title: t("title"), description: t("metaDescription") });
+}
 
 const chip =
   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";

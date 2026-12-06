@@ -8,12 +8,17 @@ import { KindChips } from "@/components/gram/kind-chips";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { getBrowse } from "@/lib/gram/gram.server";
 import { getViewer } from "@/lib/gram/viewer.server";
+import { publicMetadata } from "@/lib/gram/metadata.server";
 import { filterHref, type FilterSearch, firstValues, toAlbumFilter, toPage } from "@/utils/filters";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 const SIZE = 48;
 
-export const metadata: Metadata = { robots: { index: true, follow: true } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Albums");
+
+  return publicMetadata({ title: t("title"), description: t("metaDescription") });
+}
 
 /**
  * Every album the viewer may see as covers in a grid, newest first, filtered by kind (as chips, from the album kinds),

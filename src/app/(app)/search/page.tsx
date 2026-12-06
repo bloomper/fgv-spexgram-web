@@ -25,7 +25,15 @@ import { filterHref, type FilterSearch, firstValues, toAlbumFilter } from "@/uti
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
-export const metadata: Metadata = { robots: { index: false, follow: true } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Search");
+
+  return {
+    title: `${t("title")} – Spexgram`,
+    description: t("metaDescription"),
+    robots: { index: false, follow: true },
+  };
+}
 
 /**
  * Search by text across album titles, places, descriptions, captions and photographers, for everyone; members can

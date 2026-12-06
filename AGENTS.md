@@ -75,6 +75,8 @@ reach it, and GraphQL is called without a token.
 - **Indexing**: the root metadata is static; pages showing something public set `robots: index` and Open Graph tags
   with the preview address as image (`publicMetadata`), everything else `noindex` without Open Graph
   (`privateMetadata`). `src/app/robots.ts` keeps crawlers out of `/manage`, `/admin`, `/api` and the members' pages.
+  Every page a visitor reaches has a meta description, from the messages in both languages or from what is public of
+  the album or item, cut to 155 characters at a word (`src/utils/meta.ts`); never from a members' album.
 - **Stable addresses**: `/albums/<id>`, `/items/<id>`, `/spex/<spexId>` (an original's id lists its revivals too).
   An item's page shows its album only when the viewer may see it (`Item.album` is null otherwise), so a public item in
   a members' album is shown to visitors on its own.

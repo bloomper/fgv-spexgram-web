@@ -178,7 +178,8 @@
     "empty": "No photos or videos yet.",
     "photos": "Photos",
     "emptyText": "Once albums have photos and videos, they are shown here, newest first.",
-    "emptyVisitor": "Nothing is public yet. Log in with your FGV account to see more."
+    "emptyVisitor": "Nothing is public yet. Log in with your FGV account to see more.",
+    "photosMetaDescription": "The photos and videos of the spex in time order, newest first."
   },
   "Albums": {
     "title": "Albums",
@@ -210,7 +211,8 @@
     "decade": "Decade",
     "allDecades": "All decades",
     "decadeName": "{decade}s",
-    "atPlace": "Albums from {place}"
+    "atPlace": "Albums from {place}",
+    "metaDescription": "Albums of photos and videos from the spex: shows, rehearsals, parties, jubilees and tours through the years."
   },
   "Album": {
     "breadcrumb": "Breadcrumb",
@@ -377,7 +379,8 @@
     "albums": "{count, plural, one {# album} other {# albums}}",
     "items": "{count, plural, one {# photo or video} other {# photos and videos}}",
     "none": "Nothing was found.",
-    "textInstead": "Search by text instead"
+    "textInstead": "Search by text instead",
+    "metaDescription": "Search the photos and videos of the spex by album, place, caption and photographer."
   },
   "Map": {
     "title": "Map",
@@ -393,7 +396,8 @@
     "title": "Spex",
     "revival": "Revival",
     "albumCount": "{count, plural, one {# album} other {# albums}}",
-    "text": "The albums of the spex and its revivals, oldest first."
+    "text": "The albums of the spex and its revivals, oldest first.",
+    "metaDescription": "Photos and videos from {spex} in Spexgram: shows, rehearsals, parties and more."
   },
   "Uploads": {
     "title": "Uploads",
@@ -889,6 +893,7 @@
     "categories": "Categories",
     "places": "Places",
     "recent": "Recently added albums",
-    "allAlbums": "All albums"
+    "allAlbums": "All albums",
+    "metaDescription": "Explore the photos and videos of the spex by spex, decade, place and kind of album."
   }
 }

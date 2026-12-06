@@ -178,7 +178,8 @@
     "empty": "Inga bilder eller filmer ännu.",
     "photos": "Bilder",
     "emptyText": "När album har fått bilder och filmer visas de här, nyast först.",
-    "emptyVisitor": "Inget är publikt ännu. Logga in med ditt FGV-konto för att se mer."
+    "emptyVisitor": "Inget är publikt ännu. Logga in med ditt FGV-konto för att se mer.",
+    "photosMetaDescription": "Spexens bilder och filmer i tidsordning, de senaste först."
   },
   "Albums": {
     "title": "Album",
@@ -210,7 +211,8 @@
     "decade": "Årtionde",
     "allDecades": "Alla årtionden",
     "decadeName": "{decade}-talet",
-    "atPlace": "Album från {place}"
+    "atPlace": "Album från {place}",
+    "metaDescription": "Album med bilder och filmer från spexen: föreställningar, repetitioner, fester, jubileer och turnéer genom åren."
   },
   "Album": {
     "breadcrumb": "Sökväg",
@@ -377,7 +379,8 @@
     "albums": "{count, plural, one {# album} other {# album}}",
     "items": "{count, plural, one {# bild eller film} other {# bilder och filmer}}",
     "none": "Inget hittades.",
-    "textInstead": "Sök på text i stället"
+    "textInstead": "Sök på text i stället",
+    "metaDescription": "Sök bland spexens bilder och filmer efter album, plats, bildtext och fotograf."
   },
   "Map": {
     "title": "Karta",
@@ -393,7 +396,8 @@
     "title": "Spex",
     "revival": "Nyuppsättning",
     "albumCount": "{count, plural, one {# album} other {# album}}",
-    "text": "Albumen från spexet och dess nyuppsättningar, äldst först."
+    "text": "Albumen från spexet och dess nyuppsättningar, äldst först.",
+    "metaDescription": "Bilder och filmer från {spex} i Spexgram: föreställningar, repetitioner, fester och mer."
   },
   "Uploads": {
     "title": "Uppladdningar",
@@ -889,6 +893,7 @@
     "categories": "Kategorier",
     "places": "Platser",
     "recent": "Senast tillagda album",
-    "allAlbums": "Alla album"
+    "allAlbums": "Alla album",
+    "metaDescription": "Utforska spexens bilder och filmer efter spex, årtionde, plats och sorts album."
   }
 }

@@ -37,9 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .map((album) => album.cover)
     .find((candidate) => candidate?.effectiveVisibility === "PUBLIC" && candidate.media);
   const title = nameOf(spexOf(publicAlbums, id));
+  const t = await getTranslations("Spex");
 
   return publicMetadata({
     title: title || "Spexgram",
+    description: title ? t("metaDescription", { spex: title }) : null,
     image: cover?.media ? { url: cover.media.previewUrl, alt: title } : null,
   });
 }
