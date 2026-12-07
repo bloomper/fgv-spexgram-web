@@ -64,9 +64,11 @@ type Documents = {
     "\n    query Reports($open: Boolean) {\n        reports(open: $open) {\n            id reason message status reporter byVisitor outcome outcomeMessage createdAt handledAt\n            item { id caption type visibility effectiveVisibility media { thumbnailUrl expiresAt } album { id title } }\n        }\n    }\n": typeof types.ReportsDocument,
     "\n    query Unsorted { unsorted { date items { ...ItemFields } } }\n": typeof types.UnsortedDocument,
     "\n    query Trash {\n        trash {\n            albums { id title dateFrom trashedAt itemCount }\n            items { ...ItemFields trashedAt }\n        }\n    }\n": typeof types.TrashDocument,
+    "\n    query AlbumsToPublish {\n        albumsToPublish {\n            album { id title dateFrom dateTo kind { id nameSv nameEn } visibilityCounts { visibility count } }\n            items\n            held\n        }\n    }\n": typeof types.AlbumsToPublishDocument,
     "\n    mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }\n": typeof types.AlbumCreateDocument,
     "\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!) { albumUpdate(id: $id, input: $input) { id } }\n": typeof types.AlbumUpdateDocument,
     "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }\n    }\n": typeof types.AlbumSetVisibilityDocument,
+    "\n    mutation AlbumsPublish($ids: [ID!], $visibility: Visibility) {\n        albumsPublish(ids: $ids, visibility: $visibility) { albums items }\n    }\n": typeof types.AlbumsPublishDocument,
     "\n    mutation AlbumSetCover($id: ID!, $itemId: ID) { albumSetCover(id: $id, itemId: $itemId) { id } }\n": typeof types.AlbumSetCoverDocument,
     "\n    mutation AlbumTrash($id: ID!) { albumTrash(id: $id) { id } }\n": typeof types.AlbumTrashDocument,
     "\n    mutation AlbumRestore($id: ID!) { albumRestore(id: $id) { id } }\n": typeof types.AlbumRestoreDocument,
@@ -133,9 +135,11 @@ const documents: Documents = {
     "\n    query Reports($open: Boolean) {\n        reports(open: $open) {\n            id reason message status reporter byVisitor outcome outcomeMessage createdAt handledAt\n            item { id caption type visibility effectiveVisibility media { thumbnailUrl expiresAt } album { id title } }\n        }\n    }\n": types.ReportsDocument,
     "\n    query Unsorted { unsorted { date items { ...ItemFields } } }\n": types.UnsortedDocument,
     "\n    query Trash {\n        trash {\n            albums { id title dateFrom trashedAt itemCount }\n            items { ...ItemFields trashedAt }\n        }\n    }\n": types.TrashDocument,
+    "\n    query AlbumsToPublish {\n        albumsToPublish {\n            album { id title dateFrom dateTo kind { id nameSv nameEn } visibilityCounts { visibility count } }\n            items\n            held\n        }\n    }\n": types.AlbumsToPublishDocument,
     "\n    mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }\n": types.AlbumCreateDocument,
     "\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!) { albumUpdate(id: $id, input: $input) { id } }\n": types.AlbumUpdateDocument,
     "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }\n    }\n": types.AlbumSetVisibilityDocument,
+    "\n    mutation AlbumsPublish($ids: [ID!], $visibility: Visibility) {\n        albumsPublish(ids: $ids, visibility: $visibility) { albums items }\n    }\n": types.AlbumsPublishDocument,
     "\n    mutation AlbumSetCover($id: ID!, $itemId: ID) { albumSetCover(id: $id, itemId: $itemId) { id } }\n": types.AlbumSetCoverDocument,
     "\n    mutation AlbumTrash($id: ID!) { albumTrash(id: $id) { id } }\n": types.AlbumTrashDocument,
     "\n    mutation AlbumRestore($id: ID!) { albumRestore(id: $id) { id } }\n": types.AlbumRestoreDocument,
@@ -369,6 +373,10 @@ export function graphql(source: "\n    query Trash {\n        trash {\n         
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n    query AlbumsToPublish {\n        albumsToPublish {\n            album { id title dateFrom dateTo kind { id nameSv nameEn } visibilityCounts { visibility count } }\n            items\n            held\n        }\n    }\n"): (typeof documents)["\n    query AlbumsToPublish {\n        albumsToPublish {\n            album { id title dateFrom dateTo kind { id nameSv nameEn } visibilityCounts { visibility count } }\n            items\n            held\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n    mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }\n"): (typeof documents)["\n    mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -378,6 +386,10 @@ export function graphql(source: "\n    mutation AlbumUpdate($id: ID!, $input: Al
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }\n    }\n"): (typeof documents)["\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation AlbumsPublish($ids: [ID!], $visibility: Visibility) {\n        albumsPublish(ids: $ids, visibility: $visibility) { albums items }\n    }\n"): (typeof documents)["\n    mutation AlbumsPublish($ids: [ID!], $visibility: Visibility) {\n        albumsPublish(ids: $ids, visibility: $visibility) { albums items }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Plus } from "lucide-react";
+import { Plus, Send } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { AlbumGrid } from "@/components/gram/album-card";
 import { AlbumFilters } from "@/components/gram/album-filters";
@@ -30,12 +30,21 @@ export default async function ManageAlbumsPage({ searchParams }: { searchParams:
         <PageHeader
           title={t("title")}
           actions={
-            <Button
-              nativeButton={false}
-              render={<Link href="/manage/albums/new" />}
-            >
-              <Plus /> {t("new")}
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link href="/manage/publish" />}
+              >
+                <Send /> {t("publish")}
+              </Button>
+              <Button
+                nativeButton={false}
+                render={<Link href="/manage/albums/new" />}
+              >
+                <Plus /> {t("new")}
+              </Button>
+            </>
           }
         />
         {data && (

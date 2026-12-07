@@ -153,6 +153,7 @@
     "reports": "My reports",
     "manage": "Edit",
     "manageAlbums": "Albums",
+    "publish": "Publish",
     "manageContributions": "Review contributions",
     "manageReports": "Reports",
     "unsorted": "Unsorted",
@@ -422,6 +423,7 @@
   "ManageAlbums": {
     "title": "Edit albums",
     "new": "New album",
+    "publish": "Publish unpublished",
     "count": "{count, plural, =0 {No albums} one {# album} other {# albums}}",
     "none": "No albums match."
   },
@@ -477,6 +479,31 @@
     "confirmItems": "All {count} photos and videos get the same visibility.",
     "saved": "The visibility has been changed",
     "skipped": "{count, plural, one {# photo or video} other {# photos and videos}} kept their visibility, since an open report hides them."
+  },
+  "BulkPublish": {
+    "title": "Publish albums",
+    "description": "Unpublished albums, e.g. after an import: publish some or all at once, with their unpublished photos and videos. Contributions waiting for review and reported items have their own review and are left as they are, as are suggested albums.",
+    "visibility": "Publish for",
+    "describe": {
+      "MEMBERS": "Everyone with access to Spexgram sees the albums.",
+      "PUBLIC": "Everyone sees the albums, also visitors who are not logged in."
+    },
+    "albums": "Unpublished albums",
+    "none": "No albums wait to be published.",
+    "selectAll": "Select all",
+    "select": "Select {label}",
+    "items": "{count, plural, =0 {no unpublished items} one {# unpublished photo or video} other {# unpublished photos and videos}}",
+    "held": "{count} waiting for review",
+    "publishSelected": "Publish selected ({count})",
+    "publishAll": "Publish all ({count})",
+    "confirmSelected": "Publish {count, plural, one {# album} other {# albums}} {visibility, select, PUBLIC {publicly} other {for members}}?",
+    "confirmAll": "Publish all {count, plural, one {# unpublished album} other {# unpublished albums}} {visibility, select, PUBLIC {publicly} other {for members}}?",
+    "confirmMembers": "The albums become visible to everyone with access to Spexgram, with {count, plural, =0 {no unpublished photos or videos} one {# unpublished photo or video} other {# unpublished photos and videos}}.",
+    "confirmPublic": "The albums become visible to everyone, also visitors who are not logged in, with {count, plural, =0 {no photos or videos} one {# photo or video} other {# photos and videos}}.",
+    "confirmHeld": "{count, plural, one {# contribution or reported item is} other {# contributions and reported items are}} left to their own review.",
+    "confirmUndo": "Each can be unpublished again on its own page.",
+    "publish": "Publish",
+    "published": "{albums, plural, one {# album} other {# albums}} published with {items, plural, =0 {no items} one {# photo or video} other {# photos and videos}}"
   },
   "Items": {
     "toolbar": "Selected items",
