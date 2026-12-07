@@ -7,6 +7,7 @@ import {
   albumRestore,
   albumSetCover,
   albumSetVisibility,
+  albumsPublish,
   albumSuggestionReview,
   albumTrash,
   albumUpdate,
@@ -32,6 +33,8 @@ const OUTCOMES: ReadonlySet<string> = new Set(["REMOVED", "CORRECTED", "KEPT"]);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
 const MAX_IDS = 500;
+/** The most albums the server publishes by id in one call. */
+const MAX_PUBLISH = 1000;
 
 function requireId(id: string | null | undefined) {
   if (!id || !ID.test(id)) {
@@ -131,6 +134,31 @@ export async function setAlbumVisibilityAction(
 
     changed([id]);
     return skipped;
+  });
+}
+
+/**
+ * Publishes the unpublished albums given, or every one waiting when ids is null, for members or the public, each with
+ * its unpublished items; contributions waiting for review and reported items are left to their own review.
+ */
+export async function publishAlbumsAction(
+  ids: string[] | null,
+  visibility: Visibility
+): Promise<ActionResult<{ albums: number; items: number }>> {
+  if (ids !== null) {
+    if (ids.length === 0 || ids.length > MAX_PUBLISH) {
+      throw new Error("Invalid ids");
+    }
+    ids.forEach(requireId);
+  }
+  if (visibility !== "MEMBERS" && visibility !== "PUBLIC") {
+    throw new Error("Invalid visibility");
+  }
+  return editor(async () => {
+    const published = await albumsPublish(ids, visibility);
+
+    changed(ids ?? []);
+    return { albums: published.albums, items: published.items };
   });
 }
 

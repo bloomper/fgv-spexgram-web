@@ -80,6 +80,16 @@ const TrashQuery = graphql(`
     }
 `);
 
+const AlbumsToPublishQuery = graphql(`
+    query AlbumsToPublish {
+        albumsToPublish {
+            album { id title dateFrom dateTo kind { id nameSv nameEn } visibilityCounts { visibility count } }
+            items
+            held
+        }
+    }
+`);
+
 const AlbumCreateMutation = graphql(`
     mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }
 `);
@@ -89,6 +99,11 @@ const AlbumUpdateMutation = graphql(`
 const AlbumSetVisibilityMutation = graphql(`
     mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {
         albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }
+    }
+`);
+const AlbumsPublishMutation = graphql(`
+    mutation AlbumsPublish($ids: [ID!], $visibility: Visibility) {
+        albumsPublish(ids: $ids, visibility: $visibility) { albums items }
     }
 `);
 const AlbumSetCoverMutation = graphql(`
@@ -157,12 +172,16 @@ export const getContributions = async () => runQuery(ContributionsQuery, {});
 export const getReports = async (open: boolean) => (await runQuery(ReportsQuery, { open }))?.reports ?? [];
 export const getUnsorted = async () => (await runQuery(UnsortedQuery, {}))?.unsorted ?? [];
 export const getTrash = async () => (await runQuery(TrashQuery, {}))?.trash;
+export const getAlbumsToPublish = async () => (await runQuery(AlbumsToPublishQuery, {}))?.albumsToPublish ?? [];
 
 export const albumCreate = async (input: AlbumInput) =>
   (await runMutation(AlbumCreateMutation, { input }))?.albumCreate;
 export const albumUpdate = (id: string, input: AlbumInput) => runMutation(AlbumUpdateMutation, { id, input });
 export const albumSetVisibility = async (id: string, visibility: Visibility, items: boolean) =>
   (await runMutation(AlbumSetVisibilityMutation, { id, visibility, items }))?.albumSetVisibility.skipped ?? 0;
+/** Publishes the albums given, or every one waiting when ids is null, with their unpublished items. */
+export const albumsPublish = async (ids: string[] | null, visibility: Visibility) =>
+  (await runMutation(AlbumsPublishMutation, { ids, visibility }))?.albumsPublish ?? { albums: 0, items: 0 };
 export const albumSetCover = (id: string, itemId: string | null) => runMutation(AlbumSetCoverMutation, { id, itemId });
 export const albumTrash = (id: string) => runMutation(AlbumTrashMutation, { id });
 export const albumRestore = (id: string) => runMutation(AlbumRestoreMutation, { id });

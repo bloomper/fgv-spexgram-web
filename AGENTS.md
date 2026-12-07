@@ -164,6 +164,11 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   report hides as they are and answer how many they `skipped`; the editor is told in a toast. **Reports** (`/manage/reports`): remove, corrected or keep, with a message to the reporter.
   **Unsorted** (`/manage/unsorted`): grouped by day; move the selection to an album or a new one
   (`albumFromItemsAction`). **Trash**: restore; admins delete for good, an album with or without its items.
+- **Publish** (`/manage/publish`, in the sidebar and from `/manage/albums`): the unpublished albums waiting, e.g.
+  after an import (`albumsToPublish`; members' suggestions are reviewed as suggestions and not listed), the selected
+  ones or all published for members or the public with their unpublished items (`albumsPublish`). Contributions waiting
+  for review and items an open report hides are left to their own review and shown as held; public is confirmed with
+  the count visitors will see.
 - **Admin**: settings (start page texts for members and visitors, contact address, limits, originals for members,
   positions), album kinds, Immich status (queues, disk, failed items with a job to run again), maintenance jobs; the
   change log (`/manage/audit`) shows everyone's changes to admins.
@@ -189,7 +194,8 @@ tracker as `/stats/script.js` and forwards `/stats/api/send`. `src/components/um
 Custom events go through `track()` (`src/utils/umami.ts`); event data is enum values, counts and booleans only.
 Events: `item-download` (`original`), `item-report` (`reason`, `visitor`), `item-upload` and `contribution-upload`
 (`outcome`), `contribution-withdraw`, `contribution-review` (`accepted`, `count`), `album-suggest`, `album-create`
-(`spex`), `album-visibility` (`visibility`, `items`), `items-caption`, `items-credit`, `items-visibility`, `items-move`,
+(`spex`), `album-visibility` (`visibility`, `items`), `albums-publish`
+(`visibility`, `count`, `items`), `items-caption`, `items-credit`, `items-visibility`, `items-move`,
 `items-trash` (`count`), `unsorted-sort` (`count`, `created`), `language-change` and `theme-change`.
 
 ## Application switcher

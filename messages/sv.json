@@ -153,6 +153,7 @@
     "reports": "Mina anmälningar",
     "manage": "Redigera",
     "manageAlbums": "Album",
+    "publish": "Publicera",
     "manageContributions": "Granska bidrag",
     "manageReports": "Anmälningar",
     "unsorted": "Osorterat",
@@ -422,6 +423,7 @@
   "ManageAlbums": {
     "title": "Redigera album",
     "new": "Nytt album",
+    "publish": "Publicera opublicerade",
     "count": "{count, plural, =0 {Inga album} one {# album} other {# album}}",
     "none": "Inga album matchar."
   },
@@ -477,6 +479,31 @@
     "confirmItems": "Alla {count} bilder och filmer får samma synlighet.",
     "saved": "Synligheten är ändrad",
     "skipped": "{count, plural, one {# bild eller film} other {# bilder och filmer}} behöll sin synlighet, eftersom en öppen anmälan döljer dem."
+  },
+  "BulkPublish": {
+    "title": "Publicera album",
+    "description": "Opublicerade album, till exempel efter en import: publicera några eller alla på en gång, med sina opublicerade bilder och filmer. Bidrag som väntar på granskning och anmälda bilder granskas för sig och lämnas som de är, liksom föreslagna album.",
+    "visibility": "Publicera för",
+    "describe": {
+      "MEMBERS": "Alla med åtkomst till Spexgram ser albumen.",
+      "PUBLIC": "Alla ser albumen, även besökare som inte är inloggade."
+    },
+    "albums": "Opublicerade album",
+    "none": "Inga album väntar på att publiceras.",
+    "selectAll": "Markera alla",
+    "select": "Markera {label}",
+    "items": "{count, plural, =0 {inga opublicerade bilder} one {# opublicerad bild eller film} other {# opublicerade bilder och filmer}}",
+    "held": "{count} väntar på granskning",
+    "publishSelected": "Publicera markerade ({count})",
+    "publishAll": "Publicera alla ({count})",
+    "confirmSelected": "Publicera {count} album {visibility, select, PUBLIC {publikt} other {för medlemmar}}?",
+    "confirmAll": "Publicera alla {count, plural, one {# opublicerat album} other {# opublicerade album}} {visibility, select, PUBLIC {publikt} other {för medlemmar}}?",
+    "confirmMembers": "Albumen blir synliga för alla med åtkomst till Spexgram, med {count, plural, =0 {inga opublicerade bilder eller filmer} one {# opublicerad bild eller film} other {# opublicerade bilder och filmer}}.",
+    "confirmPublic": "Albumen blir synliga för alla, även besökare som inte är inloggade, med {count, plural, =0 {inga bilder eller filmer} one {# bild eller film} other {# bilder och filmer}}.",
+    "confirmHeld": "{count, plural, one {# bidrag eller anmäld bild lämnas} other {# bidrag och anmälda bilder lämnas}} till sin egen granskning.",
+    "confirmUndo": "Vart och ett kan avpubliceras igen på sin egen sida.",
+    "publish": "Publicera",
+    "published": "{albums, plural, one {# album publicerat} other {# album publicerade}} med {items, plural, =0 {inga bilder} one {# bild eller film} other {# bilder och filmer}}"
   },
   "Items": {
     "toolbar": "Markerade bilder",

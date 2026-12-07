@@ -119,6 +119,7 @@ export function AppSidebar({ roles, accountUrl, user, ...props }: AppSidebarProp
         isActive: pathname.startsWith("/manage"),
         items: [
           { title: t("Nav.manageAlbums"), url: "/manage/albums" },
+          { title: t("Nav.publish"), url: "/manage/publish" },
           { title: t("Nav.manageContributions"), url: "/manage/contributions" },
           { title: t("Nav.manageReports"), url: "/manage/reports" },
           { title: t("Nav.unsorted"), url: "/manage/unsorted" },
