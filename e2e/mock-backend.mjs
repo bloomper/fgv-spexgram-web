@@ -886,6 +886,10 @@ const resolvers = {
     };
   },
   AlbumKinds: () => ({ albumKinds: sortedKinds().map((kind) => kindOut(kind.id)) }),
+  MergeCandidates: (persona, { filter }) => {
+    requireEditor(persona);
+    return { albums: { albums: filterAlbums(persona, filter).map((a) => albumOut(persona, a)) } };
+  },
   AlbumTitles: (persona) => {
     requireEditor(persona);
     return {
