@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { AlbumForm } from "@/components/manage/album-form.client";
 import { ItemsManager } from "@/components/manage/items-manager.client";
+import { MergeAlbums } from "@/components/manage/merge-albums.client";
 import { VisibilityControl } from "@/components/manage/visibility-control.client";
 import { TrashAlbum } from "@/components/manage/trash-album.client";
 import { VisibilityBadge } from "@/components/gram/visibility-badge";
@@ -12,7 +13,8 @@ import { SpexflixHint } from "@/components/gram/spexflix-hint";
 import { UploadDropZone, UploadList } from "@/components/upload/uploads.client";
 import { RecordHistory } from "@/components/audit/change-log";
 import { auditLink } from "@/app/(app)/manage/audit/links";
-import { getManageAlbum } from "@/lib/gram/manage.server";
+import { getAlbumsOfSpex, getManageAlbum } from "@/lib/gram/manage.server";
+import { mergeCandidates } from "@/lib/gram/merge-candidates";
 import { getItem } from "@/lib/gram/gram.server";
 import { Pager } from "@/components/gram/pager";
 import { Policies } from "@/utils/policy.server";
@@ -55,6 +57,10 @@ export default async function ManageAlbumPage({
     }
 
     const t = await getTranslations("ManageAlbum");
+    const candidates =
+      album.trashedAt || album.suggested
+        ? []
+        : mergeCandidates(album.id, await Promise.all([...new Set(album.spex.map((spex) => spex.id))].map(getAlbumsOfSpex)));
     const spexflixUrl = process.env.SPEXFLIX_WEB_URL?.trim().replace(/\/+$/, "") || null;
     const items = album.items.items;
     const wanted = openItemId && ID.test(openItemId) ? openItemId : null;
@@ -176,6 +182,24 @@ export default async function ManageAlbumPage({
           />
         </section>
 
+        {candidates.length > 0 && (
+          <section
+            aria-labelledby="merge"
+            className="space-y-3"
+          >
+            <h2
+              id="merge"
+              className="text-lg font-semibold"
+            >
+              {t("merge.heading")}
+            </h2>
+            <p className="text-muted-foreground text-sm">{t("merge.sectionText")}</p>
+            <MergeAlbums
+              albumId={album.id}
+              candidates={candidates}
+            />
+          </section>
+        )}
         <section
           aria-labelledby="trash"
           className="space-y-3"
