@@ -32,6 +32,14 @@ const ManageAlbumQuery = graphql(`
     }
 `);
 
+const MergeCandidatesQuery = graphql(`
+    query MergeCandidates($filter: AlbumFilter) {
+        albums(filter: $filter, page: 0, size: 100) {
+            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }
+        }
+    }
+`);
+
 const AlbumKindsQuery = graphql(`
     query AlbumKinds { albumKinds { id nameSv nameEn isDefault position albumCount } }
 `);
@@ -87,6 +95,18 @@ const AlbumsToPublishQuery = graphql(`
             items
             held
         }
+    }
+`);
+
+const AlbumsMergeMutation = graphql(`
+    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!) {
+        albumsMerge(targetId: $targetId, sourceIds: $sourceIds) { album { id } moved trashed }
+    }
+`);
+
+const AlbumSplitMutation = graphql(`
+    mutation AlbumSplit($id: ID!, $itemIds: [ID!]!, $title: String!, $kindId: ID) {
+        albumSplit(id: $id, itemIds: $itemIds, title: $title, kindId: $kindId) { id }
     }
 `);
 
@@ -173,6 +193,18 @@ export const getReports = async (open: boolean) => (await runQuery(ReportsQuery,
 export const getUnsorted = async () => (await runQuery(UnsortedQuery, {}))?.unsorted ?? [];
 export const getTrash = async () => (await runQuery(TrashQuery, {}))?.trash;
 export const getAlbumsToPublish = async () => (await runQuery(AlbumsToPublishQuery, {}))?.albumsToPublish ?? [];
+
+/**
+ * The albums about a spex or, for an original, its revivals; the candidates for a merge once {@link mergeCandidates}
+ * has taken the right ones.
+ */
+export const getAlbumsOfSpex = async (spexId: string) =>
+  (await runQuery(MergeCandidatesQuery, { filter: { spexId } }))?.albums.albums ?? [];
+
+export const albumsMerge = (targetId: string, sourceIds: string[]) =>
+  runMutation(AlbumsMergeMutation, { targetId, sourceIds });
+export const albumSplit = (id: string, itemIds: string[], title: string, kindId: string | null) =>
+  runMutation(AlbumSplitMutation, { id, itemIds, title, kindId });
 
 export const albumCreate = async (input: AlbumInput) =>
   (await runMutation(AlbumCreateMutation, { input }))?.albumCreate;

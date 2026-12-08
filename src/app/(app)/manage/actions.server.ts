@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import {
   albumCreate,
+  albumsMerge,
+  albumSplit,
   albumDelete,
   albumRestore,
   albumSetCover,
@@ -95,6 +97,40 @@ export async function searchSpexAction(q: string) {
 
 export async function albumTitlesAction() {
   return editor(async () => getAlbumTitles());
+}
+
+export type MergeResult = { moved: number; trashed: number };
+
+/** Merges the other albums into this one: their items move here, and they go to the trash. */
+export async function mergeAlbumsAction(targetId: string, sourceIds: string[]): Promise<ActionResult<MergeResult | undefined>> {
+  requireId(targetId);
+  requireIds(sourceIds);
+  return editor(async () => {
+    const result = await albumsMerge(targetId, sourceIds);
+
+    changed([targetId, ...sourceIds]);
+    return result?.albumsMerge;
+  });
+}
+
+/** Moves the items into a new, unpublished album; returns its id. */
+export async function splitAlbumAction(
+  albumId: string,
+  itemIds: string[],
+  title: string,
+  kindId: string | null = null
+): Promise<ActionResult<string | undefined>> {
+  requireId(albumId);
+  requireIds(itemIds);
+  if (kindId) {
+    requireId(kindId);
+  }
+  return editor(async () => {
+    const result = await albumSplit(albumId, itemIds, title.slice(0, 255), kindId);
+
+    changed([albumId, result?.albumSplit.id]);
+    return result?.albumSplit.id;
+  });
 }
 
 export async function createAlbumAction(input: AlbumInput): Promise<ActionResult<string | undefined>> {

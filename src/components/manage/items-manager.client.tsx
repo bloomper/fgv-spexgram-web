@@ -23,6 +23,7 @@ import {
   trashItemsAction,
   updateItemAction,
   updateItemsAction,
+  splitAlbumAction,
 } from "@/app/(app)/manage/actions.server";
 import type { Visibility } from "@/gql/graphql";
 import { useServerState } from "@/hooks/use-server-state.client";
@@ -157,6 +158,8 @@ export function ItemsManager({
 
     const target = await dialogs.choose({
       title: t("moveTitle", { count: ids.length }),
+      // From an album, the selection may also become an album of its own (a split)
+      createLabel: albumId ? t("moveNew") : undefined,
       items: albums.data
         .filter((album) => album.id !== albumId)
         .map((album) => ({
@@ -165,7 +168,29 @@ export function ItemsManager({
         })),
     });
 
-    if (target) {
+    if (target === "" && albumId) {
+      const title = await dialogs.prompt({
+        title: t("splitTitle", { count: ids.length }),
+        label: t("splitLabel"),
+        description: t("splitText"),
+        defaultValue: t("splitDefault", { title: albumTitle ?? "" }),
+        confirmLabel: t("splitConfirm"),
+        maxLength: 255,
+      });
+
+      if (title) {
+        start(async () => {
+          const result = await splitAlbumAction(albumId, ids, title);
+
+          if (result.ok && result.data) {
+            toast.success(t("splitDone", { count: ids.length }));
+            router.push(`/manage/albums/${result.data}`);
+          } else if (!result.ok) {
+            toast.error(result.message);
+          }
+        });
+      }
+    } else if (target) {
       run(() => updateItemsAction(ids, { albumId: target }, albumId ? [albumId] : []), t("moved"), "items-move");
     }
   };
