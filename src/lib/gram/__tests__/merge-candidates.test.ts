@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeCandidates } from "@/lib/gram/merge-candidates";
+import { mergeable, mergeCandidates, mergeRows } from "@/lib/gram/merge-candidates";
 
 const album = (id: string, title: string, dateFrom: string | null = null, extra: object = {}) => ({
   id,
@@ -30,5 +30,31 @@ describe("mergeCandidates", () => {
     ];
 
     expect(mergeCandidates("1", lists).map((a) => a.id)).toEqual(["4"]);
+  });
+});
+
+describe("mergeable", () => {
+  it("keeps the order of a search, without the album itself, the trash or suggestions", () => {
+    const found = [
+      album("4", "Nobel 1975"),
+      album("1", "Nobel 1975 – premiären"),
+      album("3", "Nobel 1975 – förslag", null, { suggested: true }),
+      album("2", "Nobel 1975 – sittning", "1975-02-15"),
+      album("4", "Nobel 1975"),
+    ];
+
+    expect(mergeable("1", found).map((a) => a.id)).toEqual(["4", "2"]);
+  });
+});
+
+describe("mergeRows", () => {
+  it("keeps the chosen albums first, then the suggested ones, each once", () => {
+    const rows = mergeRows([album("c", "C")], [album("a", "A"), album("b", "B"), album("c", "C")], new Set(["b"]));
+
+    expect(rows.map((row) => row.id)).toEqual(["c", "b", "a"]);
+  });
+
+  it("shows the chosen albums when a search finds none of them", () => {
+    expect(mergeRows([album("x", "X")], [], new Set()).map((row) => row.id)).toEqual(["x"]);
   });
 });

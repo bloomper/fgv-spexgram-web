@@ -890,6 +890,21 @@ const resolvers = {
     requireEditor(persona);
     return { albums: { albums: filterAlbums(persona, filter).map((a) => albumOut(persona, a)) } };
   },
+  // The merge dialog's search: albums of any spex whose title, place or description matches
+  MergeSearch: (persona, { q }) => {
+    requireEditor(persona);
+
+    const term = q.toLowerCase();
+    const matches = (text) => (text ?? "").toLowerCase().includes(term);
+
+    return {
+      search: {
+        albums: visibleAlbums(persona)
+          .filter((a) => matches(a.title) || matches(a.place) || matches(a.description))
+          .map((a) => albumOut(persona, a)),
+      },
+    };
+  },
   AlbumTitles: (persona) => {
     requireEditor(persona);
     return {

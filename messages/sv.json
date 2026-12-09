@@ -463,7 +463,7 @@
     "restored": "Albumet är återställt",
     "merge": {
       "heading": "Slå ihop med andra album",
-      "sectionText": "För ett tillfälle som kommit in som flera album: bilderna och filmerna i de andra albumen flyttas hit.",
+      "sectionText": "För ett tillfälle som kommit in som flera album: bilderna och filmerna i de andra albumen flyttas hit. Album om samma spex föreslås, och du kan söka efter vilket album som helst.",
       "button": "Slå ihop med andra album…",
       "title": "Slå ihop med andra album",
       "text": "Bilderna och filmerna i de valda albumen flyttas hit och behåller sin synlighet (filerna ligger kvar). Det här albumet får de datum, den plats och de spex det saknar. De andra albumen läggs i papperskorgen och kan återställas.",
@@ -471,7 +471,15 @@
       "unpublished": "Opublicerat",
       "summary": "{albums, plural, one {Ett album} other {# album}} med {items, plural, one {# bild eller film} other {# bilder och filmer}} slås ihop med det här.",
       "confirm": "{count, plural, =0 {Slå ihop} one {Slå ihop med ett album} other {Slå ihop med # album}}",
-      "done": "{moved, plural, one {# bild eller film flyttades} other {# bilder och filmer flyttades}}, {trashed, plural, one {# album lades i papperskorgen} other {# album lades i papperskorgen}}"
+      "done": "{moved, plural, one {# bild eller film flyttades} other {# bilder och filmer flyttades}}, {trashed, plural, one {# album lades i papperskorgen} other {# album lades i papperskorgen}}",
+      "headerButton": "Slå ihop…",
+      "searchLabel": "Sök album",
+      "searchPlaceholder": "Titel, plats eller beskrivning",
+      "suggestedList": "Album om samma spex",
+      "noSuggestions": "Inga andra album handlar om samma spex. Sök efter album att slå ihop med.",
+      "results": "Sökträffar",
+      "noResults": "Inga album matchar.",
+      "searching": "Söker…"
     }
   },
   "VisibilityControl": {

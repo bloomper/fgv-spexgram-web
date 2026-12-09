@@ -2,6 +2,7 @@ import "server-only";
 
 import { graphql } from "@/gql";
 import { runMutation, runQuery } from "@/lib/graphql.server";
+import { mergeable } from "@/lib/gram/merge-candidates";
 import type { AlbumFilter, AlbumInput, ItemInput, ItemsInput, ReportOutcome, Visibility } from "@/gql/graphql";
 
 const ManageAlbumsQuery = graphql(`
@@ -35,6 +36,14 @@ const ManageAlbumQuery = graphql(`
 const MergeCandidatesQuery = graphql(`
     query MergeCandidates($filter: AlbumFilter) {
         albums(filter: $filter, page: 0, size: 100) {
+            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }
+        }
+    }
+`);
+
+const MergeSearchQuery = graphql(`
+    query MergeSearch($q: String!) {
+        search(q: $q, limit: 50) {
             albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }
         }
     }
@@ -200,6 +209,10 @@ export const getAlbumsToPublish = async () => (await runQuery(AlbumsToPublishQue
  */
 export const getAlbumsOfSpex = async (spexId: string) =>
   (await runQuery(MergeCandidatesQuery, { filter: { spexId } }))?.albums.albums ?? [];
+
+/** Albums of any spex whose title, place or description matches, best match first, to merge into this one. */
+export const searchMergeCandidates = async (albumId: string, q: string) =>
+  mergeable(albumId, (await runQuery(MergeSearchQuery, { q }))?.search.albums ?? []);
 
 export const albumsMerge = (targetId: string, sourceIds: string[]) =>
   runMutation(AlbumsMergeMutation, { targetId, sourceIds });

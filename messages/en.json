@@ -463,7 +463,7 @@
     "restored": "The album has been restored",
     "merge": {
       "heading": "Merge other albums",
-      "sectionText": "For an occasion that arrived as several albums: the photos and videos of the other albums move here.",
+      "sectionText": "For an occasion that arrived as several albums: the photos and videos of the other albums move here. Albums about the same spex are suggested, and any album can be searched for.",
       "button": "Merge other albums…",
       "title": "Merge other albums",
       "text": "The photos and videos of the chosen albums move here and keep their visibility (the files stay where they are). This album gets the dates, place and spex it lacks. The other albums go to the trash and can be restored.",
@@ -471,7 +471,15 @@
       "unpublished": "Unpublished",
       "summary": "{albums, plural, one {One album} other {# albums}} with {items, plural, one {# photo or video} other {# photos and videos}} are merged into this one.",
       "confirm": "{count, plural, =0 {Merge} one {Merge one album} other {Merge # albums}}",
-      "done": "{moved, plural, one {# photo or video moved} other {# photos and videos moved}}, {trashed, plural, one {# album put in the trash} other {# albums put in the trash}}"
+      "done": "{moved, plural, one {# photo or video moved} other {# photos and videos moved}}, {trashed, plural, one {# album put in the trash} other {# albums put in the trash}}",
+      "headerButton": "Merge…",
+      "searchLabel": "Search albums",
+      "searchPlaceholder": "Title, place or description",
+      "suggestedList": "Albums about the same spex",
+      "noSuggestions": "No other album is about the same spex. Search for albums to merge with.",
+      "results": "Search results",
+      "noResults": "No albums match.",
+      "searching": "Searching…"
     }
   },
   "VisibilityControl": {

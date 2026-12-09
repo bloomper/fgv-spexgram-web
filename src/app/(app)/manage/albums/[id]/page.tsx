@@ -57,10 +57,11 @@ export default async function ManageAlbumPage({
     }
 
     const t = await getTranslations("ManageAlbum");
-    const candidates =
-      album.trashedAt || album.suggested
-        ? []
-        : mergeCandidates(album.id, await Promise.all([...new Set(album.spex.map((spex) => spex.id))].map(getAlbumsOfSpex)));
+    // A members' suggestion is reviewed as a suggestion, and the server refuses to merge it
+    const mergeable = !album.trashedAt && !album.suggested;
+    const candidates = mergeable
+      ? mergeCandidates(album.id, await Promise.all([...new Set(album.spex.map((spex) => spex.id))].map(getAlbumsOfSpex)))
+      : [];
     const spexflixUrl = process.env.SPEXFLIX_WEB_URL?.trim().replace(/\/+$/, "") || null;
     const items = album.items.items;
     const wanted = openItemId && ID.test(openItemId) ? openItemId : null;
@@ -91,13 +92,22 @@ export default async function ManageAlbumPage({
             </>
           }
           actions={
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href={`/albums/${album.id}`} />}
-            >
-              <ExternalLink /> {t("view")}
-            </Button>
+            <>
+              {mergeable && (
+                <MergeAlbums
+                  albumId={album.id}
+                  candidates={candidates}
+                  compact
+                />
+              )}
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link href={`/albums/${album.id}`} />}
+              >
+                <ExternalLink /> {t("view")}
+              </Button>
+            </>
           }
         />
 
@@ -182,7 +192,7 @@ export default async function ManageAlbumPage({
           />
         </section>
 
-        {candidates.length > 0 && (
+        {mergeable && (
           <section
             aria-labelledby="merge"
             className="space-y-3"
