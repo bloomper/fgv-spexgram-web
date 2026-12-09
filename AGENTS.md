@@ -157,7 +157,10 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   drop zone, `ItemsManager` (check boxes; caption, photographer, visibility, move,
   trash for the selection; an item's fields, position and _make cover_ in `ItemEditor`), `VisibilityControl` (the
   confirmation says how many items visitors will see: `publicAfter()`), `AlbumForm` with the shared `SpexPicker`, the
-  trash and `RecordHistory`. Making items public in bulk is confirmed with their count.
+  trash and `RecordHistory`. Making items public in bulk is confirmed with their count. _Slå ihop…_ in the header (and
+  the section above the trash) merges other albums into it (`MergeAlbums`): those about the same spex are suggested,
+  any other is found through `search` (the server merges albums of any spex); suggestions and trashed albums are not
+  offered.
 - **Review** (`/manage/contributions`): contributions per album (accept, accept and edit, reject with a message), with
   the photographer (the contributor's name by default) shown and editable, and album suggestions.
 - **Open reports win over bulk changes**: `albumSetVisibility` and `itemsUpdate` leave items an open _I am in it_

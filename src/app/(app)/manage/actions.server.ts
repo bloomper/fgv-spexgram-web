@@ -15,6 +15,7 @@ import {
   albumUpdate,
   contributionsReview,
   getAlbumTitles,
+  searchMergeCandidates,
   itemsDelete,
   itemsRestore,
   itemsTrash,
@@ -100,6 +101,12 @@ export async function albumTitlesAction() {
 }
 
 export type MergeResult = { moved: number; trashed: number };
+
+/** Albums of any spex to merge into this one, by words of their title, place or description. */
+export async function searchMergeCandidatesAction(albumId: string, q: string) {
+  requireId(albumId);
+  return editor(async () => searchMergeCandidates(albumId, q.trim().slice(0, 100)));
+}
 
 /** Merges the other albums into this one: their items move here, and they go to the trash. */
 export async function mergeAlbumsAction(targetId: string, sourceIds: string[]): Promise<ActionResult<MergeResult | undefined>> {

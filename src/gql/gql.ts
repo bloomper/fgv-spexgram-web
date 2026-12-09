@@ -58,6 +58,7 @@ type Documents = {
     "\n    query ManageAlbums($filter: AlbumFilter, $page: Int, $size: Int) {\n        albums(filter: $filter, page: $page, size: $size) {\n            albums { ...AlbumCardFields suggested lastModifiedAt createdAt }\n            totalCount\n            page\n            size\n        }\n    }\n": typeof types.ManageAlbumsDocument,
     "\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n": typeof types.ManageAlbumDocument,
     "\n    query MergeCandidates($filter: AlbumFilter) {\n        albums(filter: $filter, page: 0, size: 100) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n": typeof types.MergeCandidatesDocument,
+    "\n    query MergeSearch($q: String!) {\n        search(q: $q, limit: 50) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n": typeof types.MergeSearchDocument,
     "\n    query AlbumKinds { albumKinds { id nameSv nameEn isDefault position albumCount } }\n": typeof types.AlbumKindsDocument,
     "\n    query AlbumTitles {\n        albums(page: 0, size: 500) { albums { id title dateFrom visibility } }\n    }\n": typeof types.AlbumTitlesDocument,
     "\n    query SpexSearch($q: String!) {\n        spexSearch(q: $q) { id title year revival parentId categoryName }\n    }\n": typeof types.SpexSearchDocument,
@@ -132,6 +133,7 @@ const documents: Documents = {
     "\n    query ManageAlbums($filter: AlbumFilter, $page: Int, $size: Int) {\n        albums(filter: $filter, page: $page, size: $size) {\n            albums { ...AlbumCardFields suggested lastModifiedAt createdAt }\n            totalCount\n            page\n            size\n        }\n    }\n": types.ManageAlbumsDocument,
     "\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n": types.ManageAlbumDocument,
     "\n    query MergeCandidates($filter: AlbumFilter) {\n        albums(filter: $filter, page: 0, size: 100) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n": types.MergeCandidatesDocument,
+    "\n    query MergeSearch($q: String!) {\n        search(q: $q, limit: 50) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n": types.MergeSearchDocument,
     "\n    query AlbumKinds { albumKinds { id nameSv nameEn isDefault position albumCount } }\n": types.AlbumKindsDocument,
     "\n    query AlbumTitles {\n        albums(page: 0, size: 500) { albums { id title dateFrom visibility } }\n    }\n": types.AlbumTitlesDocument,
     "\n    query SpexSearch($q: String!) {\n        spexSearch(q: $q) { id title year revival parentId categoryName }\n    }\n": types.SpexSearchDocument,
@@ -352,6 +354,10 @@ export function graphql(source: "\n    query ManageAlbum($id: ID!, $page: Int, $
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    query MergeCandidates($filter: AlbumFilter) {\n        albums(filter: $filter, page: 0, size: 100) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n"): (typeof documents)["\n    query MergeCandidates($filter: AlbumFilter) {\n        albums(filter: $filter, page: 0, size: 100) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query MergeSearch($q: String!) {\n        search(q: $q, limit: 50) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n"): (typeof documents)["\n    query MergeSearch($q: String!) {\n        search(q: $q, limit: 50) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

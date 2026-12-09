@@ -55,5 +55,9 @@ describe("the GraphQL clients", () => {
     expect(await manage.itemsUpdate(["i1"], { caption: "Hej" } as never)).toBe(1);
     await manage.contributionsReview(["i1"], false, "Suddig");
     expect(runMutation.mock.calls.at(-1)?.[1]).toEqual({ itemIds: ["i1"], accept: false, message: "Suddig" });
+
+    runQuery.mockResolvedValue({ search: { albums: [{ id: "a1" }, { id: "a2", suggested: true }, { id: "a3" }] } });
+    expect(await manage.searchMergeCandidates("a1", "nobel")).toEqual([{ id: "a3" }]);
+    expect(runQuery.mock.calls.at(-1)?.[1]).toEqual({ q: "nobel" });
   });
 });

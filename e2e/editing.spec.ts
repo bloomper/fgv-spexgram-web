@@ -164,6 +164,28 @@ test.describe("Editing", () => {
     expect((await mock.state()).items.filter((item) => item.albumId === album?.id)).toHaveLength(2);
   });
 
+  test("merging is offered in the page header, also for an album no other album shares a spex with", async ({
+    page,
+    loginAs,
+  }) => {
+    await loginAs("editor");
+    // The unpublished album is the only one about its spex
+    await page.goto(`/manage/albums/${ids.unpublishedAlbum}`);
+    await page.getByRole("button", { name: "Slå ihop…" }).click();
+
+    const dialog = page.getByRole("dialog");
+
+    await expect(dialog.getByText("Inga andra album handlar om samma spex.", { exact: false })).toBeVisible();
+    await dialog.getByLabel("Sök album").fill("sittning");
+    await dialog.getByRole("checkbox", { name: /Sittning efter premiären/ }).click();
+    await expect(dialog.getByText("Ett album med 3 bilder och filmer slås ihop med det här.")).toBeVisible();
+    // A chosen album stays in the list when the search changes
+    await dialog.getByLabel("Sök album").fill("ingenting");
+    await expect(dialog.getByText("Inga album matchar.")).toBeVisible();
+    await expect(dialog.getByRole("checkbox", { name: /Sittning efter premiären/ })).toBeChecked();
+    await expect(dialog.getByRole("button", { name: "Slå ihop med ett album" })).toBeEnabled();
+  });
+
   test("the change log lists the editor's changes", async ({ page, loginAs }) => {
     await loginAs("editor");
     await page.goto(`/manage/albums/${ids.membersAlbum}`);
