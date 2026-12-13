@@ -139,6 +139,7 @@ describe("VisibilityControl", () => {
         albumId="a1"
         visibility="MEMBERS"
         counts={counts}
+        hasSpex
       />
     );
     expect(screen.getByRole("button", { name: "apply" })).toBeDisabled();
@@ -164,5 +165,23 @@ describe("VisibilityControl", () => {
     await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(screen.getByRole("button", { name: "apply" }));
     expect(mocks.dialogs.confirm.mock.calls.at(-1)?.[0].description).toContain("confirmMembers");
+
+    await userEvent.click(screen.getByRole("radio", { name: /^PARTICIPANTS/ }));
+    await userEvent.click(screen.getByRole("button", { name: "apply" }));
+    expect(mocks.dialogs.confirm.mock.calls.at(-1)?.[0].description).toContain("confirmParticipants");
+    await waitFor(() => expect(mocks.actions.setAlbumVisibilityAction).toHaveBeenLastCalledWith("a1", "PARTICIPANTS", false));
+  });
+
+  it("offers participants only for an album about a spex", () => {
+    render(
+      <VisibilityControl
+        albumId="a1"
+        visibility="MEMBERS"
+        counts={counts}
+        hasSpex={false}
+      />
+    );
+    expect(screen.getByRole("radio", { name: /^PARTICIPANTS/ })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /^PUBLIC/ })).toBeEnabled();
   });
 });

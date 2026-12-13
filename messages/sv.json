@@ -198,6 +198,7 @@
     "allVisibilities": "Alla",
     "visibilities": {
       "UNPUBLISHED": "Opublicerade",
+      "PARTICIPANTS": "För medverkande",
       "MEMBERS": "För medlemmar",
       "PUBLIC": "Publika"
     },
@@ -283,6 +284,7 @@
   },
   "Visibility": {
     "UNPUBLISHED": "Opublicerad",
+    "PARTICIPANTS": "Medverkande",
     "MEMBERS": "Medlemmar",
     "PUBLIC": "Publik"
   },
@@ -486,6 +488,7 @@
     "title": "Synlighet",
     "describe": {
       "UNPUBLISHED": "Bara redaktörer ser albumet.",
+      "PARTICIPANTS": "Bara de som var med i albumets spex, enligt Spexregistret, och redaktörer ser albumet. Inte heller bilder som själva är publika visas för andra.",
       "MEMBERS": "Alla med åtkomst till Spexgram ser albumet.",
       "PUBLIC": "Alla ser albumet, även besökare som inte är inloggade. Bara bilder som själva är publika visas för dem."
     },
@@ -495,10 +498,12 @@
     "confirmTitle": "Gör albumet {visibility}?",
     "confirmPublic": "Albumet blir synligt för alla, även besökare som inte är inloggade, med {count, plural, =0 {inga bilder eller filmer} one {# bild eller film} other {# bilder och filmer}}.",
     "confirmMembers": "Albumet blir synligt för alla med åtkomst till Spexgram, men inte för besökare.",
+    "confirmParticipants": "Albumet blir synligt bara för medlemmar som var med i albumets spex och för redaktörer, inte för andra medlemmar eller besökare.",
     "confirmUnpublished": "Albumet döljs för alla utom redaktörer.",
     "confirmItems": "Alla {count} bilder och filmer får samma synlighet.",
     "saved": "Synligheten är ändrad",
-    "skipped": "{count, plural, one {# bild eller film} other {# bilder och filmer}} behöll sin synlighet, eftersom en öppen anmälan döljer dem."
+    "skipped": "{count, plural, one {# bild eller film} other {# bilder och filmer}} behöll sin synlighet, eftersom en öppen anmälan döljer dem.",
+    "participantsNeedSpex": "Välj först ett spex för albumet."
   },
   "BulkPublish": {
     "title": "Publicera album",

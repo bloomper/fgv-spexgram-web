@@ -164,6 +164,7 @@ export default async function ManageAlbumPage({
           albumId={album.id}
           visibility={album.visibility}
           counts={album.visibilityCounts}
+          hasSpex={album.spex.length > 0}
         />
 
         <section

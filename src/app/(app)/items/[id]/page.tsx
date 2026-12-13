@@ -126,7 +126,8 @@ export default async function ItemPage({ params }: Props) {
           </>
         )}
       </dl>
-      {(viewer.editor || (viewer.member && item.effectiveVisibility === "PUBLIC")) && (
+      {(viewer.editor ||
+        (viewer.member && (item.effectiveVisibility === "PUBLIC" || item.effectiveVisibility === "PARTICIPANTS"))) && (
         <div className="flex flex-wrap items-center gap-2">
           <VisibilityBadge visibility={item.effectiveVisibility} />
           {viewer.editor && item.album && (

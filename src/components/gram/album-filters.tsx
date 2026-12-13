@@ -167,7 +167,7 @@ export async function AlbumFilters({ path, search, categories, years, kinds, spe
             className="w-full"
           >
             <NativeSelectOption value="">{t("allVisibilities")}</NativeSelectOption>
-            {(["UNPUBLISHED", "MEMBERS", "PUBLIC"] as const).map((value) => (
+            {(["UNPUBLISHED", "PARTICIPANTS", "MEMBERS", "PUBLIC"] as const).map((value) => (
               <NativeSelectOption
                 key={value}
                 value={value}

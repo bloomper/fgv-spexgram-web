@@ -17,7 +17,14 @@ export type UploadResultView = {
 };
 
 /** The visibilities from the narrowest. */
+/** An item's own visibility; only an album is for participants. */
 export const VISIBILITIES: readonly Visibility[] = ["UNPUBLISHED", "MEMBERS", "PUBLIC"];
+
+/**
+ * An album's visibility, from the narrowest: participants are the members active in one of the album's spex
+ * (Spexregister), and only an album about a spex can be for them.
+ */
+export const ALBUM_VISIBILITIES: readonly Visibility[] = ["UNPUBLISHED", "PARTICIPANTS", "MEMBERS", "PUBLIC"];
 
 /** Signed addresses are renewed when they run out within this long. */
 export const RENEW_MARGIN_MS = 15 * 60 * 1000;

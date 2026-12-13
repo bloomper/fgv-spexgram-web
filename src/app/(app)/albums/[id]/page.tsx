@@ -99,7 +99,8 @@ export default async function AlbumPage({ params }: Props) {
                 ))}
               </p>
             )}
-            {(viewer.editor || (viewer.member && album.visibility === "PUBLIC")) && (
+            {(viewer.editor ||
+              (viewer.member && (album.visibility === "PUBLIC" || album.visibility === "PARTICIPANTS"))) && (
               <VisibilityBadge visibility={album.visibility} />
             )}
           </div>

@@ -198,6 +198,7 @@
     "allVisibilities": "All",
     "visibilities": {
       "UNPUBLISHED": "Unpublished",
+      "PARTICIPANTS": "For participants",
       "MEMBERS": "For members",
       "PUBLIC": "Public"
     },
@@ -283,6 +284,7 @@
   },
   "Visibility": {
     "UNPUBLISHED": "Unpublished",
+    "PARTICIPANTS": "Participants",
     "MEMBERS": "Members",
     "PUBLIC": "Public"
   },
@@ -486,6 +488,7 @@
     "title": "Visibility",
     "describe": {
       "UNPUBLISHED": "Only editors see the album.",
+      "PARTICIPANTS": "Only those who took part in the album's spex, as Spexregister knows them, and editors see the album. Items that are public themselves are not shown to others either.",
       "MEMBERS": "Everyone with access to Spexgram sees the album.",
       "PUBLIC": "Everyone sees the album, also visitors who are not logged in. Only items that are public themselves are shown to them."
     },
@@ -495,10 +498,12 @@
     "confirmTitle": "Make the album {visibility}?",
     "confirmPublic": "The album becomes visible to everyone, also visitors who are not logged in, with {count, plural, =0 {no photos or videos} one {# photo or video} other {# photos and videos}}.",
     "confirmMembers": "The album becomes visible to everyone with access to Spexgram, but not to visitors.",
+    "confirmParticipants": "The album becomes visible only to members who took part in its spex and to editors, not to other members or visitors.",
     "confirmUnpublished": "The album is hidden from everyone but editors.",
     "confirmItems": "All {count} photos and videos get the same visibility.",
     "saved": "The visibility has been changed",
-    "skipped": "{count, plural, one {# photo or video} other {# photos and videos}} kept their visibility, since an open report hides them."
+    "skipped": "{count, plural, one {# photo or video} other {# photos and videos}} kept their visibility, since an open report hides them.",
+    "participantsNeedSpex": "Choose a spex for the album first."
   },
   "BulkPublish": {
     "title": "Publish albums",

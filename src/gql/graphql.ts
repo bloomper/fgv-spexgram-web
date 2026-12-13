@@ -199,6 +199,8 @@ export type UploadOutcome =
 export type Visibility =
   /** Everyone with USER. */
   | 'MEMBERS'
+  /** Albums only, about a spex: members active in one of the album's spex (Spexregister) and editors. Its items are seen the same way, also those marked public. */
+  | 'PARTICIPANTS'
   /** Everyone, also visitors who are not logged in. */
   | 'PUBLIC'
   /** Editors and admins. */

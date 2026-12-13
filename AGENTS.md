@@ -156,7 +156,9 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - **Editing** (`/manage/albums/[id]`, 200 items a page with `?page=`; `?item=` opens an item, also one on another page):
   drop zone, `ItemsManager` (check boxes; caption, photographer, visibility, move,
   trash for the selection; an item's fields, position and _make cover_ in `ItemEditor`), `VisibilityControl` (the
-  confirmation says how many items visitors will see: `publicAfter()`), `AlbumForm` with the shared `SpexPicker`, the
+  confirmation says how many items visitors will see: `publicAfter()`; _Medverkande_ (`PARTICIPANTS`, albums about a
+  spex only: `ALBUM_VISIBILITIES`, while items use `VISIBILITIES`) shows the album only to members the server finds
+  active in one of its spex in Spexregister, and to editors; in the mock backend nobody was), `AlbumForm` with the shared `SpexPicker`, the
   trash and `RecordHistory`. Making items public in bulk is confirmed with their count. _Slå ihop…_ in the header (and
   the section above the trash) merges other albums into it (`MergeAlbums`): those about the same spex are suggested,
   any other is found through `search` (the server merges albums of any spex); suggestions and trashed albums are not
