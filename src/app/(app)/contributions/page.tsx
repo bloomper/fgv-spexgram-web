@@ -50,6 +50,7 @@ export default async function ContributionsPage() {
                       src={item.media?.thumbnailUrl}
                       alt={name}
                       status={item.status}
+                      thumbhash={item.thumbhash}
                       type={item.type}
                       fill
                     />

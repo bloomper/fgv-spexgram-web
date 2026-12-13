@@ -88,6 +88,11 @@ type MockItem = {
   owner: string;
   originalFileName: string;
   trashedAt: string | null;
+  width: number;
+  height: number;
+  edit?: { rotation: number; mirrored: boolean; crop: { x: number; y: number; width: number; height: number } | null };
+  editPending?: boolean;
+  editRevision?: number;
 };
 
 type MockState = {

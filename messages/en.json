@@ -236,6 +236,7 @@
   },
   "Item": {
     "processing": "Processing",
+    "transcoding": "Transcoding",
     "failed": "Failed",
     "unavailable": "Cannot be shown right now"
   },
@@ -584,7 +585,32 @@
     "splitText": "The new album is unpublished, about the same spex, on the same dates and place. At least one photo or video must stay in this album.",
     "splitDefault": "{title} – part 2",
     "splitConfirm": "Create and move",
-    "splitDone": "{count, plural, one {# photo or video was moved} other {# photos and videos were moved}} to the new album"
+    "splitDone": "{count, plural, one {# photo or video was moved} other {# photos and videos were moved}} to the new album",
+    "editPhoto": "Rotate and crop",
+    "editPending": "The edits are being saved – the thumbnails are being made again."
+  },
+  "PhotoEditor": {
+    "title": "Edit the photo",
+    "description": "Rotate, mirror and crop. Drag the frame to move it and its corners to resize it.",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "mirror": "Mirror",
+    "reset": "Undo all",
+    "aspect": "Format",
+    "aspects": {
+      "free": "Free",
+      "square": "Square",
+      "fourThree": "4:3",
+      "threeTwo": "3:2",
+      "sixteenNine": "16:9"
+    },
+    "cropArea": "Crop: the arrow keys move it, with Shift they resize it",
+    "originalKept": "The original file is kept as it was uploaded, and the edits can be undone. The thumbnails are made again, and it takes a little while before everyone sees the edited photo.",
+    "loading": "Loading the photo…",
+    "unavailable": "The photo cannot be edited right now.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Saved. The thumbnails are being made again, which takes a little while."
   },
   "Review": {
     "title": "Review contributions",
@@ -853,7 +879,22 @@
       "thumbnailGeneration": "Thumbnails",
       "metadataExtraction": "Metadata",
       "videoConversion": "Video transcoding",
-      "smartSearch": "Search by content"
+      "faceDetection": "Face detection",
+      "facialRecognition": "Facial recognition",
+      "smartSearch": "Search by content",
+      "duplicateDetection": "Duplicates",
+      "backgroundTask": "Background tasks",
+      "storageTemplateMigration": "Storage template",
+      "migration": "File migration",
+      "search": "Search index",
+      "sidecar": "Sidecar files (XMP)",
+      "library": "External libraries",
+      "notifications": "Notifications",
+      "backupDatabase": "Database backup",
+      "ocr": "Text recognition (OCR)",
+      "workflow": "Workflows",
+      "integrityCheck": "File integrity",
+      "editor": "Editing"
     },
     "failedItems": "{count, plural, =0 {Failed} one {# failed} other {# failed}}",
     "noFailed": "No items have failed.",

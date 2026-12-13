@@ -19,13 +19,17 @@ type Props = {
   loading?: "lazy" | "eager";
   sizes?: string;
   srcSet?: string;
-  /** Immich's thumbhash: a blurred placeholder until the image has loaded. */
+  /**
+   * Immich's thumbhash: a blurred placeholder until the image has loaded. Immich has made the thumbnail once there is
+   * one, so an item still processing (e.g. a video waiting to be transcoded) shows it, marked as processing.
+   */
   thumbhash?: string | null;
 };
 
 /**
  * A thumbnail or preview from the media server. While Immich processes the item, when it failed, and when the image
- * cannot be loaded (e.g. Immich is down), a placeholder says so instead. Videos get a play mark.
+ * cannot be loaded (e.g. Immich is down), a placeholder says so instead; an item processing whose thumbnail Immich has
+ * made (it has a thumbhash) shows the thumbnail with a mark. Videos get a play mark.
  */
 export function ItemImage({
   src,
@@ -53,8 +57,9 @@ export function ItemImage({
     }
   }, [src]);
   const broken = !src || failedSrc === src;
+  const processingWithThumbnail = status === "PROCESSING" && Boolean(thumbhash);
 
-  if (status !== "READY" || broken) {
+  if ((status !== "READY" && !processingWithThumbnail) || broken) {
     const Icon = status === "PROCESSING" ? Loader2 : status === "FAILED" ? TriangleAlert : ImageOff;
     const text = status === "PROCESSING" ? t("processing") : status === "FAILED" ? t("failed") : t("unavailable");
 
@@ -100,7 +105,7 @@ export function ItemImage({
         onLoad={() => setLoadedSrc(src)}
         onError={() => setFailedSrc(src)}
       />
-      {type === "VIDEO" && (
+      {type === "VIDEO" && !processingWithThumbnail && (
         <span
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden
@@ -108,6 +113,18 @@ export function ItemImage({
           <span className="rounded-full bg-black/55 p-2 text-white">
             <Play className="size-5 fill-current" />
           </span>
+        </span>
+      )}
+      {processingWithThumbnail && (
+        <span
+          className="pointer-events-none absolute inset-x-1 bottom-1 flex items-center justify-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[11px] text-white"
+          data-status="PROCESSING"
+        >
+          <Loader2
+            className="size-3 shrink-0 animate-spin"
+            aria-hidden
+          />
+          <span className="truncate">{type === "VIDEO" ? t("transcoding") : t("processing")}</span>
         </span>
       )}
     </span>

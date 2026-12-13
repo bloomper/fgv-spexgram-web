@@ -15,6 +15,8 @@ import {
   albumUpdate,
   contributionsReview,
   getAlbumTitles,
+  getItemPhotoEdit,
+  itemEditPhoto,
   searchMergeCandidates,
   itemsDelete,
   itemsRestore,
@@ -26,7 +28,7 @@ import {
   trashEmpty,
 } from "@/lib/gram/manage.server";
 import { type ActionResult, toActionResult } from "@/lib/graphql.server";
-import type { AlbumInput, ItemInput, ItemsInput, ReportOutcome, Visibility } from "@/gql/graphql";
+import type { AlbumInput, ItemInput, ItemsInput, PhotoEditInput, ReportOutcome, Visibility } from "@/gql/graphql";
 import { withPolicyAction } from "@/utils/route.server";
 import { Policies } from "@/utils/policy.server";
 import { ID } from "@/utils/ids";
@@ -258,6 +260,46 @@ export async function updateItemAction(
       takenAt: input.takenAt ? (input.takenAt.length === 16 ? `${input.takenAt}:00` : input.takenAt) : null,
       latitude: hasPosition ? input.latitude : null,
       longitude: hasPosition ? input.longitude : null,
+    });
+    changed([albumId]);
+    revalidatePath(`/items/${id}`);
+    return null;
+  });
+}
+
+/** A photo's edits and its preview without them, for the photo editor. */
+export async function photoEditAction(id: string) {
+  requireId(id);
+  return editor(async () => getItemPhotoEdit(id));
+}
+
+const fraction = (value: number) => Number.isFinite(value) && value >= 0 && value <= 1;
+
+/**
+ * Turns, mirrors and crops a photo, replacing its earlier edits; no edits undo them. Immich makes the edited
+ * thumbnails in a while, and the item shows the old ones until then.
+ */
+export async function editPhotoAction(
+  id: string,
+  albumId: string | null,
+  edit: PhotoEditInput
+): Promise<ActionResult<null>> {
+  requireId(id);
+
+  const rotation = edit.rotation ?? 0;
+  const crop = edit.crop ?? null;
+
+  if (![0, 90, 180, 270].includes(rotation)) {
+    throw new Error("Invalid rotation");
+  }
+  if (crop && ![crop.x, crop.y, crop.width, crop.height].every(fraction)) {
+    throw new Error("Invalid crop");
+  }
+  return editor(async () => {
+    await itemEditPhoto(id, {
+      rotation,
+      mirrored: Boolean(edit.mirrored),
+      crop: crop && { x: crop.x, y: crop.y, width: crop.width, height: crop.height },
     });
     changed([albumId]);
     revalidatePath(`/items/${id}`);

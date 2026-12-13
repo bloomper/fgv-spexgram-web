@@ -111,10 +111,11 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 
 ## How Spexgram works in the web
 
-- **Media**: `Item.media` holds signed addresses on the media server (thumbnail ~250 px, preview ~1440 px, video,
-  original only when `limits.canDownloadOriginals`), valid at least four hours. Never `next/image`. `ItemImage`
+- **Media**: `Item.media` holds signed addresses on the media server (thumbnail ~250 px, preview ~1440 px, both with a
+  photo's edits; video; original, as uploaded, only when `limits.canDownloadOriginals`), valid at least four hours. Never `next/image`. `ItemImage`
   (`src/components/gram/item-image.client.tsx`) shows placeholders for `PROCESSING` and `FAILED` items and when an image
-  cannot load (e.g. Immich is down). Text alternatives come from `altText()` (`src/utils/gram.ts`): the caption, else the
+  cannot load (e.g. Immich is down); a `PROCESSING` item with a thumbhash (Immich has made its thumbnail, e.g. a video
+  waiting to be transcoded) shows the thumbnail marked _Bearbetas_ / _Kodas om_, where `thumbhash` is passed. Text alternatives come from `altText()` (`src/utils/gram.ts`): the caption, else the
   album's title and the date.
 - **Renewal**: `Gallery` asks `renewItemsAction` for new addresses (in chunks of 200, through `itemMedia(ids)`, which
   returns what the viewer may see; `publicItems` is for other applications and answers as for a visitor) when the page is looked at again or the viewer opens and an address runs out within
@@ -155,7 +156,8 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   viewer stays on its item, so a video playing there goes on.
 - **Editing** (`/manage/albums/[id]`, 200 items a page with `?page=`; `?item=` opens an item, also one on another page):
   drop zone, `ItemsManager` (check boxes; caption, photographer, visibility, move,
-  trash for the selection; an item's fields, position and _make cover_ in `ItemEditor`), `VisibilityControl` (the
+  trash for the selection; an item's fields, position and _make cover_ in `ItemEditor`, and for a photo _Vrid och
+  beskär_: `PhotoEditor`, `src/components/manage/photo-editor.client.tsx`), `VisibilityControl` (the
   confirmation says how many items visitors will see: `publicAfter()`; _Medverkande_ (`PARTICIPANTS`, albums about a
   spex only: `ALBUM_VISIBILITIES`, while items use `VISIBILITIES`) shows the album only to members the server finds
   active in one of its spex in Spexregister, and to editors; in the mock backend nobody was), `AlbumForm` with the shared `SpexPicker`, the
@@ -163,6 +165,14 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   the section above the trash) merges other albums into it (`MergeAlbums`): those about the same spex are suggested,
   any other is found through `search` (the server merges albums of any spex); suggestions and trashed albums are not
   offered.
+- **Photo edits** (`PhotoEditor`): turn a quarter left or right, mirror, and a crop frame (free, square, 4:3, 3:2,
+  16:9, landscape or portrait as the photo is shown) dragged, resized by its handles or moved with the arrow keys
+  (Shift resizes). It shows `itemPhotoEdit`'s `sourceUrl`, the preview without edits, turned and mirrored with CSS
+  (rotate, then mirror, as Immich does); the geometry is `src/utils/photo-edit.ts`, the same as the server's
+  `PhotoEdit`: clockwise, mirrored after turning, the crop in fractions of what the editor sees. Immich keeps the edits
+  and the original as uploaded and makes the thumbnails in a while: the item says `editPending` meanwhile and then gets
+  new addresses (`<asset>.<revision>`), which `mergeShown` takes over those already shown (`sameFile`). Originals and
+  zips stay as uploaded; videos are not edited.
 - **Review** (`/manage/contributions`): contributions per album (accept, accept and edit, reject with a message), with
   the photographer (the contributor's name by default) shown and editable, and album suggestions.
 - **Open reports win over bulk changes**: `albumSetVisibility` and `itemsUpdate` leave items an open _I am in it_
@@ -200,8 +210,8 @@ Custom events go through `track()` (`src/utils/umami.ts`); event data is enum va
 Events: `item-download` (`original`), `item-report` (`reason`, `visitor`), `item-upload` and `contribution-upload`
 (`outcome`), `contribution-withdraw`, `contribution-review` (`accepted`, `count`), `album-suggest`, `album-create`
 (`spex`), `album-visibility` (`visibility`, `items`), `albums-publish`
-(`visibility`, `count`, `items`), `items-caption`, `items-credit`, `items-visibility`, `items-move`,
-`items-trash` (`count`), `unsorted-sort` (`count`, `created`), `language-change` and `theme-change`.
+(`visibility`, `count`, `items`), `item-edit` (`rotated`, `mirrored`, `cropped`), `items-caption`, `items-credit`,
+`items-visibility`, `items-move`, `items-trash` (`count`), `unsorted-sort` (`count`, `created`), `language-change` and `theme-change`.
 
 ## Application switcher
 
@@ -213,7 +223,7 @@ Events: `item-download` (`original`), `item-report` (`reason`, `visitor`), `item
 - E2E specs per area: `public` (visitors), `viewing` (members), `editing`, `contributions` (and reports), `shell`,
   `admin`, `mobile` (360, 390 and 768 px: no sideways scrolling, header and viewer controls in sight) and `language`. The mock backend keeps state per test (reset automatically), filters by
   viewer like the server, implements tus and serves a small PNG as every photo; the `mock` fixture has
-  `failNext(operation, classification)`, `process()` (Immich finishes processing), `fill(albumId, count)` (more items),
+  `failNext(operation, classification)`, `process()` (Immich finishes processing, also photos' edits), `fill(albumId, count)` (more items),
   `settings(…)` and `state()`.
 - `mockTurnstile(page)` stands in for Turnstile's script; `acceptCookies(page)` dismisses the notice for visitors, who
   never log in; `ids` names the sample albums and items.

@@ -95,6 +95,59 @@ test.describe("Editing", () => {
     await expect(page).toHaveURL(/\?page=1$/);
   });
 
+  test("an editor turns and crops a photo, which gets new addresses once Immich has made its thumbnails", async ({
+    page,
+    loginAs,
+    mock,
+  }) => {
+    await loginAs("editor");
+    await page.goto(`/manage/albums/${ids.publicAlbum}?item=${ids.publicItem}`);
+    await page.getByRole("dialog").getByRole("button", { name: "Vrid och beskär" }).click();
+
+    const editor = page.getByRole("dialog", { name: "Redigera bilden" });
+    const frame = editor.getByRole("group", { name: /Beskärning/ });
+
+    await expect(frame).toHaveAccessibleName(/100 × 100 %/);
+    await editor.getByRole("button", { name: "Vrid åt höger" }).click();
+    await editor.getByRole("button", { name: "Kvadrat" }).click();
+    // 1600 × 1200 turned stands, 1200 × 1600: a square is all of its width and three quarters of its height
+    await expect(frame).toHaveAccessibleName(/100 × 75 %/);
+    await frame.focus();
+    await page.keyboard.press("ArrowDown");
+    await editor.getByRole("button", { name: "Spara" }).click();
+
+    await expect(page.getByText("Sparat. Miniatyrerna görs om")).toBeVisible();
+    await expect(page.getByRole("dialog").getByText("Redigeringen sparas")).toBeVisible();
+
+    let edited = (await mock.state()).items.find((item) => item.id === ids.publicItem)!;
+
+    expect(edited.edit!.rotation).toBe(90);
+    expect(edited.edit!.mirrored).toBe(false);
+    expect(edited.edit!.crop!.height).toBeCloseTo(0.75, 3);
+    // The square starts in the middle, an eighth down, and the arrow key moved it a hundredth further
+    expect(edited.edit!.crop!.y).toBeCloseTo(0.135, 3);
+    expect(edited.editPending).toBe(true);
+
+    await mock.process();
+    edited = (await mock.state()).items.find((item) => item.id === ids.publicItem)!;
+    expect(edited).toMatchObject({ editPending: false, editRevision: 1, width: 1200, height: 1200 });
+
+    // Opened again, it shows the edits as they were made
+    await page.goto(`/manage/albums/${ids.publicAlbum}?item=${ids.publicItem}`);
+    await expect(page.getByRole("dialog").getByRole("img").first()).toHaveAttribute("src", /\.1\/thumbnail\//);
+    await page.getByRole("dialog").getByRole("button", { name: "Vrid och beskär" }).click();
+    await expect(frame).toHaveAccessibleName(/100 × 75 %/);
+    await editor.getByRole("button", { name: "Ångra allt" }).click();
+    await expect(frame).toHaveAccessibleName(/100 × 100 %/);
+    await editor.getByRole("button", { name: "Spara" }).click();
+    await expect(page.getByText("Sparat. Miniatyrerna görs om")).toBeVisible();
+    expect((await mock.state()).items.find((item) => item.id === ids.publicItem)!.edit).toEqual({
+      rotation: 0,
+      mirrored: false,
+      crop: null,
+    });
+  });
+
   test("making an album public is confirmed with how many items visitors will see", async ({ page, loginAs, mock }) => {
     await loginAs("editor");
     await page.goto(`/manage/albums/${ids.membersAlbum}`);
