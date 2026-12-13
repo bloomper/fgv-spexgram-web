@@ -12,7 +12,10 @@ test.describe("Contributions", () => {
       page.getByRole("heading", { level: 1, name: "Lägg till dina bilder i Sittning efter premiären" })
     ).toBeVisible();
     await hydrated(page, "input[type=file]");
-    await page.locator("input[type=file]").setInputFiles([photo("min-bild-1.jpg"), photo("min-bild-2.jpg")]);
+    await page
+      .locator("input[type=file]")
+      .filter({ visible: true })
+      .setInputFiles([photo("min-bild-1.jpg"), photo("min-bild-2.jpg")]);
     await expect(page.getByTestId("upload-row").filter({ hasText: "Tillagd, väntar på granskning" })).toHaveCount(2);
 
     const mine = (await mock.state()).items.filter(

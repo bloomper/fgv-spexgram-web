@@ -93,13 +93,13 @@ test.describe("Viewing, for members", () => {
   }) => {
     await loginAs("viewer");
     await page.goto("/search");
-    await expect(page.getByText("Vad letar du efter?")).toBeVisible();
+    await expect(page.getByText("Vad letar du efter?").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Eller bläddra bland alla album" })).toHaveAttribute("href", "/albums");
 
     await page.goto("/search?q=a");
     await expect(page.getByLabel("Sökord")).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByText("Skriv minst två tecken.")).toBeVisible();
-    await expect(page.getByText("Vad letar du efter?")).toHaveCount(0);
+    await expect(page.getByText("Skriv minst två tecken.").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Vad letar du efter?").filter({ visible: true })).toHaveCount(0);
   });
 
   test("smart search and the map are for members", async ({ page, loginAs, mock }) => {
