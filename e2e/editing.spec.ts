@@ -79,9 +79,11 @@ test.describe("Editing", () => {
     await expect(page.getByTestId("managed-item")).toHaveCount(200);
     await expect(page.getByText("Sida 1 av 2")).toBeVisible();
 
-    await page.getByRole("link", { name: "Nästa sida" }).click();
+    await expect(page.getByRole("button", { name: "Föregående sida" })).toBeDisabled();
+    await page.getByRole("button", { name: "Nästa sida" }).click();
     await expect(page).toHaveURL(/\?page=1$/);
     await expect(page.getByTestId("managed-item")).toHaveCount(4);
+    await expect(page.getByRole("button", { name: "Nästa sida" })).toBeDisabled();
 
     await page.goto(`/manage/albums/${ids.membersAlbum}?item=${last.id}`);
     await expect(page.getByText("Sida 1 av 2")).toBeVisible();

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Info } from "lucide-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SidebarProvider } from "@bloomper/fgv-web-ui/ui/sidebar";
 import { TooltipProvider } from "@bloomper/fgv-web-ui/ui/tooltip";
@@ -268,8 +268,16 @@ describe("server components", () => {
 
     expect(container).toBeEmptyDOMElement();
     render((await Pager({ page: 1, pages: 3, hrefOf: (page) => `?page=${page}` })) as React.ReactElement);
-    expect(screen.getByRole("link", { name: "previousPage" })).toHaveAttribute("href", "?page=0");
-    expect(screen.getByRole("link", { name: "nextPage" })).toHaveAttribute("href", "?page=2");
+    expect(screen.getByText(`pageOf:${JSON.stringify({ page: 2, pages: 3 })}`)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "firstPage" })).toHaveAttribute("href", "?page=0");
+    expect(screen.getByRole("button", { name: "previousPage" })).toHaveAttribute("href", "?page=0");
+    expect(screen.getByRole("button", { name: "nextPage" })).toHaveAttribute("href", "?page=2");
+    expect(screen.getByRole("button", { name: "lastPage" })).toHaveAttribute("href", "?page=2");
+    cleanup();
+    render((await Pager({ page: 2, pages: 3, hrefOf: (page) => `?page=${page}` })) as React.ReactElement);
+    expect(screen.getByRole("button", { name: "nextPage" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "lastPage" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "previousPage" })).toHaveAttribute("href", "?page=1");
   });
 
   it("point long videos to Spexflix", async () => {
