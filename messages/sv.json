@@ -236,6 +236,7 @@
   },
   "Item": {
     "processing": "Bearbetas",
+    "transcoding": "Kodas om",
     "failed": "Misslyckades",
     "unavailable": "Kan inte visas just nu"
   },
@@ -584,7 +585,32 @@
     "splitText": "Det nya albumet blir opublicerat, om samma spex, på samma datum och plats. Minst en bild eller film måste vara kvar i det här albumet.",
     "splitDefault": "{title} – del 2",
     "splitConfirm": "Skapa och flytta",
-    "splitDone": "{count, plural, one {# bild eller film flyttades} other {# bilder och filmer flyttades}} till det nya albumet"
+    "splitDone": "{count, plural, one {# bild eller film flyttades} other {# bilder och filmer flyttades}} till det nya albumet",
+    "editPhoto": "Vrid och beskär",
+    "editPending": "Redigeringen sparas – miniatyrerna görs om."
+  },
+  "PhotoEditor": {
+    "title": "Redigera bilden",
+    "description": "Vrid, spegelvänd och beskär. Dra i ramen för att flytta den och i hörnen för att ändra storlek.",
+    "rotateLeft": "Vrid åt vänster",
+    "rotateRight": "Vrid åt höger",
+    "mirror": "Spegelvänd",
+    "reset": "Ångra allt",
+    "aspect": "Format",
+    "aspects": {
+      "free": "Fritt",
+      "square": "Kvadrat",
+      "fourThree": "4:3",
+      "threeTwo": "3:2",
+      "sixteenNine": "16:9"
+    },
+    "cropArea": "Beskärning: piltangenterna flyttar, med Skift ändras storleken",
+    "originalKept": "Originalfilen behålls som den laddades upp, och redigeringen kan ångras. Miniatyrerna görs om, och det tar en liten stund innan alla ser den redigerade bilden.",
+    "loading": "Hämtar bilden…",
+    "unavailable": "Bilden kan inte redigeras just nu.",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "saved": "Sparat. Miniatyrerna görs om, det tar en liten stund."
   },
   "Review": {
     "title": "Granska bidrag",
@@ -853,7 +879,22 @@
       "thumbnailGeneration": "Miniatyrer",
       "metadataExtraction": "Metadata",
       "videoConversion": "Omkodning av film",
-      "smartSearch": "Sökning på innehåll"
+      "faceDetection": "Hitta ansikten",
+      "facialRecognition": "Känna igen ansikten",
+      "smartSearch": "Sökning på innehåll",
+      "duplicateDetection": "Dubbletter",
+      "backgroundTask": "Bakgrundsjobb",
+      "storageTemplateMigration": "Lagringsmall",
+      "migration": "Flytt av filer",
+      "search": "Sökindex",
+      "sidecar": "Sidofiler (XMP)",
+      "library": "Externa bibliotek",
+      "notifications": "Aviseringar",
+      "backupDatabase": "Säkerhetskopia av databasen",
+      "ocr": "Textigenkänning",
+      "workflow": "Arbetsflöden",
+      "integrityCheck": "Kontroll av filer",
+      "editor": "Redigering"
     },
     "failedItems": "{count, plural, =0 {Misslyckade} one {# misslyckad} other {# misslyckade}}",
     "noFailed": "Inga bilder har misslyckats.",

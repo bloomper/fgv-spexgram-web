@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Eye, FolderInput, ImageIcon, PenLine, Trash2, User } from "lucide-react";
+import { Crop, Eye, FolderInput, ImageIcon, PenLine, Trash2, User } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
@@ -17,6 +17,7 @@ import { Checkbox } from "@bloomper/fgv-web-ui/ui/checkbox";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { ItemImage } from "@/components/gram/item-image.client";
 import { VisibilityBadge } from "@/components/gram/visibility-badge";
+import { PhotoEditor } from "@/components/manage/photo-editor.client";
 import {
   albumTitlesAction,
   setCoverAction,
@@ -35,7 +36,7 @@ import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 /** Joins the date and time fields of the edit form into a local date-time, or null without a date. */
 const takenAt = (date: string, time: string) => (date ? `${date}T${time || "00:00:00"}` : null);
 
-type ManagedItem = GalleryItem & { fileSize?: number | null; trashedAt?: string | null };
+type ManagedItem = GalleryItem & { fileSize?: number | null; trashedAt?: string | null; editPending?: boolean };
 
 /**
  * An album's items for editors: a grid with check boxes, and for the selection captions, credits, visibility, a move
@@ -296,6 +297,7 @@ export function ItemsManager({
                   src={item.media?.thumbnailUrl}
                   alt=""
                   status={item.status}
+                  thumbhash={item.thumbhash}
                   type={item.type}
                   fill
                 />
@@ -360,7 +362,8 @@ export function ItemsManager({
 }
 
 /**
- * One item's caption, photographer, date taken and position, and making it the album's cover.
+ * One item's caption, photographer, date taken and position, making it the album's cover, and for a photo turning and
+ * cropping it (`PhotoEditor`).
  */
 function ItemEditor({
   item,
@@ -378,6 +381,24 @@ function ItemEditor({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [removePosition, setRemovePosition] = useState(false);
+  const [editingPhoto, setEditingPhoto] = useState(false);
+  const [photoEdited, setPhotoEdited] = useState(false);
+  const editable = item.type === "PHOTO" && item.status === "READY" && item.media !== null;
+
+  if (editingPhoto) {
+    return (
+      <PhotoEditor
+        itemId={item.id}
+        albumId={albumId}
+        onClose={() => setEditingPhoto(false)}
+        onSaved={() => {
+          setEditingPhoto(false);
+          setPhotoEdited(true);
+          router.refresh();
+        }}
+      />
+    );
+  }
 
   return (
     <Dialog
@@ -423,14 +444,36 @@ function ItemEditor({
             <DialogTitle>{t("editTitle")}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
-            <div className="aspect-square overflow-hidden rounded-md">
-              <ItemImage
-                src={item.media?.thumbnailUrl}
-                alt={altText(item, locale)}
-                status={item.status}
-                type={item.type}
-                fill
-              />
+            <div className="space-y-2">
+              <div className="aspect-square overflow-hidden rounded-md">
+                <ItemImage
+                  src={item.media?.thumbnailUrl}
+                  alt={altText(item, locale)}
+                  status={item.status}
+                  thumbhash={item.thumbhash}
+                  type={item.type}
+                  fill
+                />
+              </div>
+              {editable && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => setEditingPhoto(true)}
+                >
+                  <Crop /> {t("editPhoto")}
+                </Button>
+              )}
+              {(photoEdited || item.editPending) && (
+                <p
+                  className="text-muted-foreground text-xs"
+                  role="status"
+                >
+                  {t("editPending")}
+                </p>
+              )}
             </div>
             <div className="space-y-3">
               <div className="space-y-1.5">

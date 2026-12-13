@@ -333,12 +333,14 @@ function canSeeItem(persona, i) {
 }
 
 const expires = () => new Date(Date.now() + 4 * 3600_000).toISOString();
+// An edited photo's thumbnails and previews have addresses of their own, as the server signs them
+const assetOf = (i) => (i.editRevision ? `${i.id}.${i.editRevision}` : i.id);
 const mediaOf = (persona, i) =>
   i.failure === "TOO_LONG"
     ? null
     : {
-        thumbnailUrl: `${MEDIA}/a/${i.id}/thumbnail/1/sig`,
-        previewUrl: `${MEDIA}/a/${i.id}/preview/1/sig`,
+        thumbnailUrl: `${MEDIA}/a/${assetOf(i)}/thumbnail/1/sig`,
+        previewUrl: `${MEDIA}/a/${assetOf(i)}/preview/1/sig`,
         videoUrl: i.type === "VIDEO" ? `${MEDIA}/a/${i.id}/video/1/sig` : null,
         originalUrl: canDownloadOriginals(persona) ? `${MEDIA}/a/${i.id}/original/1/sig` : null,
         expiresAt: expires(),
@@ -372,6 +374,7 @@ function itemOut(persona, i) {
     originalFileName: isEditor(persona) || (persona && i.owner === persona.sub) ? i.originalFileName : null,
     fileSize: isEditor(persona) ? i.fileSize : null,
     media: mediaOf(persona, i),
+    editPending: Boolean(isEditor(persona) && i.editPending),
   };
 }
 
@@ -1039,6 +1042,46 @@ const resolvers = {
     requireEditor(persona);
     return { itemsAdd: uploadIds.map((id) => uploadResult(persona, id, albumById(albumId), false)) };
   },
+  ItemPhotoEdit: (persona, { id }) => {
+    const [found] = editableItems(persona, [id]);
+
+    if (found.type !== "PHOTO" || found.status !== "READY") {
+      throw new GraphQLError("BAD_REQUEST", "Bara bilder som är färdigbearbetade kan redigeras, inte filmer.");
+    }
+    found.sourceWidth ??= found.width;
+    found.sourceHeight ??= found.height;
+
+    const edit = found.edit ?? { rotation: 0, mirrored: false, crop: null };
+
+    return {
+      itemPhotoEdit: {
+        ...edit,
+        sourceUrl: `${MEDIA}/a/${found.id}/source/1/sig`,
+        sourceWidth: found.sourceWidth,
+        sourceHeight: found.sourceHeight,
+        expiresAt: expires(),
+      },
+    };
+  },
+  ItemEditPhoto: (persona, { id, edit }) => {
+    const [found] = editableItems(persona, [id]);
+
+    if (found.type !== "PHOTO" || found.status !== "READY") {
+      throw new GraphQLError("BAD_REQUEST", "Bara bilder som är färdigbearbetade kan redigeras, inte filmer.");
+    }
+    if (![0, 90, 180, 270].includes(edit.rotation ?? 0)) {
+      throw new GraphQLError("BAD_REQUEST", "Vrid 0, 90, 180 eller 270 grader och beskär inom bilden.");
+    }
+    found.sourceWidth ??= found.width;
+    found.sourceHeight ??= found.height;
+    found.edit = { rotation: edit.rotation ?? 0, mirrored: Boolean(edit.mirrored), crop: edit.crop ?? null };
+    // Immich makes the edited thumbnails in a while: __process finishes them
+    found.editPending = true;
+    const none = !found.edit.rotation && !found.edit.mirrored && !found.edit.crop;
+
+    audit(persona, "EDIT", "ITEM", id, `${none ? "Ångrade redigeringen av" : "Vred, spegelvände eller beskar"} ${found.caption ?? found.originalFileName}`);
+    return { itemEditPhoto: { id, editPending: true } };
+  },
   ItemUpdate: (persona, { id, input }) => {
     const [found] = editableItems(persona, [id]);
 
@@ -1574,6 +1617,17 @@ async function handle(req, res, chunks) {
       .filter((i) => i.status === "PROCESSING")
       .forEach((i) => {
         i.status = "READY";
+      });
+    // and every photo's edited thumbnails, which get new addresses and the edited size
+    state.items
+      .filter((i) => i.editPending)
+      .forEach((i) => {
+        const { rotation, crop } = i.edit;
+        const quarter = rotation === 90 || rotation === 270;
+        const width = Math.round((quarter ? i.sourceHeight : i.sourceWidth) * (crop?.width ?? 1));
+        const height = Math.round((quarter ? i.sourceWidth : i.sourceHeight) * (crop?.height ?? 1));
+
+        Object.assign(i, { editPending: false, editRevision: (i.editRevision ?? 0) + 1, width, height });
       });
     res.writeHead(204).end();
   } else if (req.method === "POST" && path === "/__fill") {

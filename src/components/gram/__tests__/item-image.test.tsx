@@ -34,6 +34,21 @@ describe("ItemImage", () => {
     expect(screen.getByRole("img", { name: "Finalen (failed)" })).toBeInTheDocument();
   });
 
+  it("shows the thumbnail of an item still processing once Immich has made it, e.g. a video waiting to be transcoded", () => {
+    render(
+      <ItemImage
+        src="https://media.test/a/1/thumbnail/1/s"
+        alt="Finalen"
+        status="PROCESSING"
+        type="VIDEO"
+        thumbhash="1QcSHQRnh493V4dIh4eXh1h4kJUI"
+      />
+    );
+
+    expect(screen.getByRole("img", { name: "Finalen" })).toHaveAttribute("src", "https://media.test/a/1/thumbnail/1/s");
+    expect(screen.getByText("transcoding")).toBeInTheDocument();
+  });
+
   it("falls back to a placeholder when the image cannot be loaded, e.g. Immich is down", () => {
     render(
       <ItemImage

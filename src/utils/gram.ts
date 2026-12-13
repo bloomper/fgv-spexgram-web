@@ -82,17 +82,17 @@ export const MIN_VALIDITY_MS = 4 * 60 * 60 * 1000;
  * already shown keep their addresses while those last, so that a video playing in the viewer is not loaded again;
  * new items and changed fields come from the server; items loaded by scrolling beyond the server's page stay. An
  * address is kept if it lasts the renewal margin beyond when the server signed its own, at the latest
- * {@link MIN_VALIDITY_MS} before they run out (no clock is read, so this can run while rendering).
+ * {@link MIN_VALIDITY_MS} before they run out (no clock is read, so this can run while rendering), and if it is for the
+ * same file: an edited photo or a replaced file has new ones.
  */
-export function mergeShown<T extends { id: string; media?: { expiresAt: string } | null }>(
-  shown: readonly T[],
-  server: readonly T[]
-): T[] {
+export function mergeShown<
+  T extends { id: string; media?: { expiresAt: string; thumbnailUrl?: string; previewUrl?: string } | null },
+>(shown: readonly T[], server: readonly T[]): T[] {
   const byId = new Map(shown.map((item) => [item.id, item]));
   const merged = server.map((item) => {
     const mine = byId.get(item.id);
 
-    if (!mine?.media || !item.media) {
+    if (!mine?.media || !item.media || !sameFile(mine.media.previewUrl, item.media.previewUrl)) {
       return item;
     }
 
@@ -103,6 +103,15 @@ export function mergeShown<T extends { id: string; media?: { expiresAt: string }
   const present = new Set(merged.map((item) => item.id));
 
   return [...merged, ...shown.slice(server.length).filter((item) => !present.has(item.id))];
+}
+
+/**
+ * Whether two signed addresses are for the same version of the same file: all but their expiry and signature alike.
+ */
+export function sameFile(a: string | undefined, b: string | undefined): boolean {
+  const file = (url: string | undefined) => url?.replace(/\/\d+\/[^/]+$/, "");
+
+  return file(a) === file(b);
 }
 
 /**

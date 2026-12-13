@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { altText, downloadName, isShowable, mergeRenewed, mergeShown, needsRenewal, publicAfter } from "@/utils/gram";
+import {
+  altText,
+  downloadName,
+  isShowable,
+  mergeRenewed,
+  mergeShown,
+  needsRenewal,
+  publicAfter,
+  sameFile,
+} from "@/utils/gram";
 
 const media = (expiresAt: string) => ({
   thumbnailUrl: "t",
@@ -49,6 +58,26 @@ describe("gram", () => {
     expect(
       mergeShown([{ id: "p", media: null }], [{ id: "p", media: media("2026-11-05T16:00:00Z") }])[0].media?.expiresAt
     ).toBe("2026-11-05T16:00:00Z");
+  });
+
+  it("takes the server's addresses for an edited photo, which has new ones", () => {
+    const signed = (asset: string, expires: number) => ({
+      thumbnailUrl: `https://media.test/a/${asset}/thumbnail/${expires}/sig${expires}`,
+      previewUrl: `https://media.test/a/${asset}/preview/${expires}/sig${expires}`,
+      videoUrl: null,
+      originalUrl: null,
+      expiresAt: new Date(expires * 1000).toISOString(),
+    });
+    const shown = [{ id: "a", media: signed("1234", 1793890800) }];
+
+    // Signed again for the same version: kept
+    expect(mergeShown(shown, [{ id: "a", media: signed("1234", 1793894400) }])[0].media).toBe(shown[0].media);
+    // Edited: the revision changed the addresses
+    const edited = { id: "a", media: signed("1234.1", 1793894400) };
+
+    expect(mergeShown(shown, [edited])[0].media).toBe(edited.media);
+    expect(sameFile(shown[0].media.previewUrl, signed("1234", 1).previewUrl)).toBe(true);
+    expect(sameFile(shown[0].media.previewUrl, edited.media.previewUrl)).toBe(false);
   });
 
   it("asks for new addresses when one runs out soon", () => {

@@ -3,7 +3,7 @@ import "server-only";
 import { graphql } from "@/gql";
 import { runMutation, runQuery } from "@/lib/graphql.server";
 import { mergeable } from "@/lib/gram/merge-candidates";
-import type { AlbumFilter, AlbumInput, ItemInput, ItemsInput, ReportOutcome, Visibility } from "@/gql/graphql";
+import type { AlbumFilter, AlbumInput, ItemInput, ItemsInput, PhotoEditInput, ReportOutcome, Visibility } from "@/gql/graphql";
 
 const ManageAlbumsQuery = graphql(`
     query ManageAlbums($filter: AlbumFilter, $page: Int, $size: Int) {
@@ -26,7 +26,7 @@ const ManageAlbumQuery = graphql(`
             createdAt
             lastModifiedAt
             visibilityCounts { visibility count }
-            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt } totalCount page size }
+            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }
         }
         albumKinds { id nameSv nameEn isDefault }
         limits { maxUploadBytes maxVideoMinutes }
@@ -156,6 +156,16 @@ const ItemsAddMutation = graphql(`
         }
     }
 `);
+const ItemPhotoEditQuery = graphql(`
+    query ItemPhotoEdit($id: ID!) {
+        itemPhotoEdit(id: $id) { rotation mirrored crop { x y width height } sourceUrl sourceWidth sourceHeight }
+    }
+`);
+
+const ItemEditPhotoMutation = graphql(`
+    mutation ItemEditPhoto($id: ID!, $edit: PhotoEditInput!) { itemEditPhoto(id: $id, edit: $edit) { id editPending } }
+`);
+
 const ItemUpdateMutation = graphql(`
     mutation ItemUpdate($id: ID!, $input: ItemInput!) { itemUpdate(id: $id, input: $input) { id } }
 `);
@@ -234,6 +244,9 @@ export const albumDelete = (id: string, keepItems: boolean) => runMutation(Album
 export const itemsAdd = async (albumId: string, uploadIds: string[]) =>
   (await runMutation(ItemsAddMutation, { albumId, uploadIds }))?.itemsAdd ?? [];
 export const itemUpdate = (id: string, input: ItemInput) => runMutation(ItemUpdateMutation, { id, input });
+/** A photo's edits and its preview without them, for editing it again. */
+export const getItemPhotoEdit = async (id: string) => (await runQuery(ItemPhotoEditQuery, { id }))?.itemPhotoEdit ?? null;
+export const itemEditPhoto = (id: string, edit: PhotoEditInput) => runMutation(ItemEditPhotoMutation, { id, edit });
 export const itemsUpdate = async (ids: string[], input: ItemsInput) =>
   (await runMutation(ItemsUpdateMutation, { ids, input }))?.itemsUpdate.skipped ?? 0;
 export const itemsTrash = (ids: string[]) => runMutation(ItemsTrashMutation, { ids });

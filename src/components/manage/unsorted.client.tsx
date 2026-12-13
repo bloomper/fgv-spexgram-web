@@ -162,6 +162,7 @@ export function UnsortedSorter({ days }: { days: Day[] }) {
                         src={item.media?.thumbnailUrl}
                         alt=""
                         status={item.status}
+                        thumbhash={item.thumbhash}
                         type={item.type}
                         fill
                       />

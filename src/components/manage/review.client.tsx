@@ -173,6 +173,7 @@ export function ContributionReview({ items }: { items: (GalleryItem & { fileSize
                     src={item.media?.thumbnailUrl}
                     alt={altText(item, locale)}
                     status={item.status}
+                    thumbhash={item.thumbhash}
                     type={item.type}
                     fill
                   />
