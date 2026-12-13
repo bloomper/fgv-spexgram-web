@@ -31,7 +31,9 @@ import { withPolicyAction } from "@/utils/route.server";
 import { Policies } from "@/utils/policy.server";
 import { ID } from "@/utils/ids";
 
+/** An item's own visibility; only an album is for participants. */
 const VISIBILITIES: ReadonlySet<string> = new Set(["UNPUBLISHED", "MEMBERS", "PUBLIC"]);
+const ALBUM_VISIBILITIES: ReadonlySet<string> = new Set([...VISIBILITIES, "PARTICIPANTS"]);
 const OUTCOMES: ReadonlySet<string> = new Set(["REMOVED", "CORRECTED", "KEPT"]);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
@@ -171,7 +173,9 @@ export async function setAlbumVisibilityAction(
   items: boolean
 ): Promise<ActionResult<number>> {
   requireId(id);
-  requireVisibility(visibility);
+  if (!ALBUM_VISIBILITIES.has(visibility)) {
+    throw new Error("Invalid visibility");
+  }
   return editor(async () => {
     const skipped = await albumSetVisibility(id, visibility, items);
 

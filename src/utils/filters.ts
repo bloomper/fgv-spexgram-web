@@ -27,7 +27,7 @@ export function firstValues<T extends Record<string, string | undefined>>(
   ) as T;
 }
 
-const VISIBILITY: ReadonlySet<string> = new Set(["UNPUBLISHED", "MEMBERS", "PUBLIC"]);
+const VISIBILITY: ReadonlySet<string> = new Set(["UNPUBLISHED", "PARTICIPANTS", "MEMBERS", "PUBLIC"]);
 
 /**
  * The filter for the server from the address; anything malformed is left out. `visibility` is for editors only.

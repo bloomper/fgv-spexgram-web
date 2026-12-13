@@ -118,6 +118,31 @@ test.describe("Editing", () => {
     ).toBe(true);
   });
 
+  test("an album about a spex can be shown only to those active in it", async ({ page, loginAs, mock }) => {
+    await loginAs("editor");
+    await page.goto(`/manage/albums/${ids.membersAlbum}`);
+
+    await page.getByRole("radio", { name: /^Medverkande/ }).check();
+    await page.getByRole("checkbox", { name: /Sätt också albumets 3 bilder och filmer/ }).check();
+    await page.getByRole("button", { name: "Ändra synligheten" }).click();
+    await expect(page.getByRole("alertdialog")).toContainText("bara för medlemmar som var med i albumets spex");
+    await answerDialog(page, "Ändra synligheten");
+    await expect(page.getByText("Synligheten är ändrad")).toBeVisible();
+
+    const state = await mock.state();
+
+    expect(state.albums.find((album) => album.id === ids.membersAlbum)?.visibility).toBe("PARTICIPANTS");
+    // The items follow the album; even one marked public is not shown to others
+    expect(
+      state.items.filter((item) => item.albumId === ids.membersAlbum).every((item) => item.visibility === "MEMBERS")
+    ).toBe(true);
+
+    // No member in the mock was active in the spex
+    await loginAs("viewer");
+    await page.goto(`/albums/${ids.membersAlbum}`);
+    await expect(page.getByText("Sidan finns inte", { exact: true })).toBeVisible();
+  });
+
   test("an editor captions, makes public and trashes items in bulk", async ({ page, loginAs, mock }) => {
     await loginAs("editor");
     await page.goto(`/manage/albums/${ids.membersAlbum}`);

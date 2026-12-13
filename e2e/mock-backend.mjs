@@ -73,7 +73,9 @@ const SPEX = [
   },
 ];
 const CATEGORIES = [{ id: uuidOf(1), name: "Chalmersspexet" }];
-const RANK = { UNPUBLISHED: 0, MEMBERS: 1, PUBLIC: 2 };
+// Albums for participants are seen by editors only here: no persona was active in any spex (Spexregister)
+const RANK = { UNPUBLISHED: 0, PARTICIPANTS: 1, MEMBERS: 2, PUBLIC: 3 };
+const SEEN_BY_MEMBERS = new Set(["MEMBERS", "PUBLIC"]);
 
 function album(n, title, extra = {}) {
   return {
@@ -296,7 +298,7 @@ function canSeeAlbum(persona, a) {
   if (a.suggestedBy && persona && a.suggestedBy === persona.sub) {
     return true;
   }
-  return isMember(persona) ? a.visibility !== "UNPUBLISHED" : a.visibility === "PUBLIC";
+  return isMember(persona) ? SEEN_BY_MEMBERS.has(a.visibility) : a.visibility === "PUBLIC";
 }
 
 function effective(i) {
@@ -305,7 +307,7 @@ function effective(i) {
   if (!a) {
     return "UNPUBLISHED";
   }
-  if (i.visibility === "PUBLIC" && a.visibility !== "UNPUBLISHED") {
+  if (i.visibility === "PUBLIC" && a.visibility !== "UNPUBLISHED" && a.visibility !== "PARTICIPANTS") {
     return "PUBLIC";
   }
   return RANK[i.visibility] < RANK[a.visibility] ? i.visibility : a.visibility;
@@ -327,7 +329,7 @@ function canSeeItem(persona, i) {
   if (i.status !== "READY") {
     return false;
   }
-  return isMember(persona) ? effective(i) !== "UNPUBLISHED" : effective(i) === "PUBLIC";
+  return isMember(persona) ? SEEN_BY_MEMBERS.has(effective(i)) : effective(i) === "PUBLIC";
 }
 
 const expires = () => new Date(Date.now() + 4 * 3600_000).toISOString();
@@ -991,6 +993,9 @@ const resolvers = {
 
     let skipped = 0;
 
+    if (visibility === "PARTICIPANTS" && a.spexIds.length === 0) {
+      throw new GraphQLError("BAD_REQUEST", "Bara ett album om ett spex kan visas för de medverkande. Välj ett spex först.");
+    }
     a.visibility = visibility;
     if (items) {
       state.items
@@ -999,7 +1004,7 @@ const resolvers = {
           if (hiddenByReport(i.id)) {
             skipped++;
           } else {
-            i.visibility = visibility;
+            i.visibility = visibility === "PARTICIPANTS" ? "MEMBERS" : visibility;
           }
         });
     }
