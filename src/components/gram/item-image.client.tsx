@@ -50,10 +50,15 @@ export function ItemImage({
   const loaded = loadedSrc === src;
   const image = useRef<HTMLImageElement>(null);
 
-  // An image the browser had at hand may have loaded before React listened for it
+  // An image may have loaded, or failed, before React listened for it: a failed one would otherwise stay hidden behind
+  // its blurred placeholder instead of saying it cannot be shown
   useEffect(() => {
-    if (image.current?.complete && image.current.naturalWidth > 0 && src) {
-      setLoadedSrc(src);
+    if (image.current?.complete && src) {
+      if (image.current.naturalWidth > 0) {
+        setLoadedSrc(src);
+      } else {
+        setFailedSrc(src);
+      }
     }
   }, [src]);
   const broken = !src || failedSrc === src;
