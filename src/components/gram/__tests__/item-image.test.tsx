@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ItemImage } from "@/components/gram/item-image.client";
 
@@ -47,6 +47,22 @@ describe("ItemImage", () => {
 
     expect(screen.getByRole("img", { name: "Finalen" })).toHaveAttribute("src", "https://media.test/a/1/thumbnail/1/s");
     expect(screen.getByText("transcoding")).toBeInTheDocument();
+  });
+
+  it("says the image cannot be shown when it failed before React listened for it", () => {
+    // As the browser has it: done, but without a picture
+    const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+
+    render(
+      <ItemImage
+        src="https://media.test/a/1.1/thumbnail/1/s"
+        alt="Finalen"
+        thumbhash="1QcSHQRnh493V4dIh4eXh1h4kJUI"
+      />
+    );
+
+    expect(screen.getByRole("img", { name: "Finalen (unavailable)" })).toBeInTheDocument();
+    complete.mockRestore();
   });
 
   it("falls back to a placeholder when the image cannot be loaded, e.g. Immich is down", () => {
