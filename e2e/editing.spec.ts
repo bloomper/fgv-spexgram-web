@@ -33,6 +33,7 @@ test.describe("Editing", () => {
     await hydrated(page, "input[type=file]");
     await page
       .locator("input[type=file]")
+      .filter({ visible: true })
       .setInputFiles([
         photo("ny-bild.jpg"),
         photo("dubblett.jpg"),
@@ -98,7 +99,9 @@ test.describe("Editing", () => {
     await loginAs("editor");
     await page.goto(`/manage/albums/${ids.membersAlbum}`);
 
-    await expect(page.getByText("Bilderna har själva: 0 opublicerade, 2 för medlemmar, 1 publika.")).toBeVisible();
+    await expect(
+      page.getByText("Bilderna har själva: 0 opublicerade, 2 för medlemmar, 1 publika.").filter({ visible: true })
+    ).toBeVisible();
     await page.getByRole("radio", { name: /Publik/ }).check();
     await page.getByRole("button", { name: "Ändra synligheten" }).click();
     await expect(page.getByRole("alertdialog")).toContainText("med 1 bild eller film");

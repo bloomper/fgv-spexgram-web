@@ -182,9 +182,10 @@ export async function consentStored(page: Page) {
  */
 export async function hydrated(page: Page, selector: string) {
   await page.waitForFunction((css) => {
-    const element = document.querySelector(css);
+    // A streamed page can hold a hidden copy of an element for a while; the one on screen is the one that counts
+    const element = [...document.querySelectorAll(css)].find((candidate) => candidate.checkVisibility());
 
-    return element !== null && Object.keys(element).some((key) => key.startsWith("__reactProps"));
+    return element !== undefined && Object.keys(element).some((key) => key.startsWith("__reactProps"));
   }, selector);
 }
 
