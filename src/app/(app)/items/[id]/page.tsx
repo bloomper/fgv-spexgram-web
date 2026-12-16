@@ -58,7 +58,7 @@ export default async function ItemPage({ params }: Props) {
   const duration = formatDurationMs(item.durationMs);
 
   return (
-    <Page className="mx-auto w-full max-w-5xl">
+    <Page>
       {item.album && (
         <nav
           aria-label={t("breadcrumb")}

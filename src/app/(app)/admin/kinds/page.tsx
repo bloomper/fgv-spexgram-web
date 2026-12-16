@@ -14,10 +14,7 @@ export default async function KindsPage() {
     const kinds = await getAlbumKinds();
 
     return (
-      <Page
-        variant="content"
-        className="max-w-3xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("text")}

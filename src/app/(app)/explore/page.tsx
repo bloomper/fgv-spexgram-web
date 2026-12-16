@@ -10,6 +10,7 @@ import { getViewer } from "@/lib/gram/viewer.server";
 import { publicMetadata } from "@/lib/gram/metadata.server";
 import { kindName } from "@/utils/format";
 import { decadesOf } from "@/utils/filters";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Explore");
@@ -17,8 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return publicMetadata({ title: t("title"), description: t("metaDescription") });
 }
 
-const chip =
-  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
+const chip = chipVariants();
 
 /**
  * Explore: the spex as tiles with their posters, the decades, kinds, categories and places of the albums, suggested

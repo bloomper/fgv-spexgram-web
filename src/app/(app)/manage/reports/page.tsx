@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { LinkTabs } from "@/components/link-tabs";
+import { LinkTabs } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { ReportHandling } from "@/components/manage/report-handling.client";
 import { getReports } from "@/lib/gram/manage.server";
 import { Policies } from "@/utils/policy.server";

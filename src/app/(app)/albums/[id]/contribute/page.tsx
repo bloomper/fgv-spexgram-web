@@ -27,10 +27,7 @@ export default async function ContributePage({ params }: { params: Promise<{ id:
     const open = album.visibility !== "UNPUBLISHED" || album.suggested;
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-3xl"
-      >
+      <Page variant="content">
         <nav className="text-muted-foreground text-sm">
           <Link
             href={`/albums/${album.id}`}
