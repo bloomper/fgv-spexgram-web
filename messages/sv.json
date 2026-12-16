@@ -378,6 +378,7 @@
     "tooShort": "Skriv minst två tecken.",
     "textHint": "Söker i albumens titlar, platser och beskrivningar och i bildtexter och fotografer.",
     "smartHint": "Söker på vad bilderna föreställer, t.ex. ”scen med rök”, och kan begränsas med filtren.",
+    "smartLoading": "Söker på innehåll…",
     "visitorHint": "Söker bland publika album och bilder.",
     "loginForMore": "Logga in för att söka i allt och på innehåll.",
     "albums": "{count, plural, one {# album} other {# album}}",

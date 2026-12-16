@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
+import React, { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button.client";
@@ -14,6 +15,7 @@ import {
 } from "@bloomper/fgv-web-ui/ui/empty";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
+import { Skeleton } from "@bloomper/fgv-web-ui/ui/skeleton";
 import { AlbumGrid } from "@/components/gram/album-card";
 import { AlbumFilters } from "@/components/gram/album-filters";
 import { Gallery } from "@/components/gram/gallery.client";
@@ -47,16 +49,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const smart = viewer.member && params.smart === "1";
   const ready = q.length >= 2;
   const tooShort = q.length === 1;
-  const [result, smartItems, filters, me] = await Promise.all([
+  // Search by content is left out: it streams in below, as Immich may take a while to load its model
+  const [result, filters, me] = await Promise.all([
     ready && !smart ? search(q) : Promise.resolve(null),
-    ready && smart
-      ? smartSearch(q, toAlbumFilter(params)).catch((error: unknown) => {
-          if (error instanceof GraphQLRequestError) {
-            return error;
-          }
-          throw error;
-        })
-      : Promise.resolve(null),
     smart ? getSearchFilters() : Promise.resolve(null),
     viewer.member ? getMe() : Promise.resolve(null),
   ]);
@@ -196,27 +191,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </>
       )}
 
-      {smartItems instanceof GraphQLRequestError && (
-        <p
-          className="text-destructive"
-          role="alert"
+      {smart && ready && (
+        <Suspense
+          key={JSON.stringify(params)}
+          fallback={<SmartLoading />}
         >
-          {smartItems.message}
-        </p>
-      )}
-      {Array.isArray(smartItems) &&
-        (smartItems.length > 0 ? (
-          <Gallery
-            items={smartItems}
+          <SmartResults
+            q={q}
+            params={params}
             options={options}
-            rowHeight={180}
           />
-        ) : (
-          <DataEmpty
-            title={t("none")}
-            description={null}
-          />
-        ))}
+        </Suspense>
+      )}
       {smart && ready && (
         <p className="text-sm">
           <Link
@@ -228,5 +214,65 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </p>
       )}
     </Page>
+  );
+}
+
+type GalleryOptions = React.ComponentProps<typeof Gallery>["options"];
+
+/**
+ * Results of search by content, which streams in after the rest of the page: a GraphQL error (such as Immich not
+ * answering) is shown in place of them.
+ */
+async function SmartResults({ q, params, options }: { q: string; params: FilterSearch; options: GalleryOptions }) {
+  const t = await getTranslations("Search");
+  const items = await smartSearch(q, toAlbumFilter(params)).catch((error: unknown) => {
+    if (error instanceof GraphQLRequestError) {
+      return error;
+    }
+    throw error;
+  });
+
+  if (items instanceof GraphQLRequestError) {
+    return (
+      <p
+        className="text-destructive"
+        role="alert"
+      >
+        {items.message}
+      </p>
+    );
+  }
+  return items.length > 0 ? (
+    <Gallery
+      items={items}
+      options={options}
+      rowHeight={180}
+    />
+  ) : (
+    <DataEmpty
+      title={t("none")}
+      description={null}
+    />
+  );
+}
+
+async function SmartLoading() {
+  const t = await getTranslations("Search");
+
+  return (
+    <div
+      className="space-y-3"
+      role="status"
+    >
+      <p className="text-muted-foreground text-sm">{t("smartLoading")}</p>
+      <div className="flex flex-wrap gap-2">
+        {Array.from({ length: 8 }, (_, index) => (
+          <Skeleton
+            key={index}
+            className="h-[180px] w-60"
+          />
+        ))}
+      </div>
+    </div>
   );
 }

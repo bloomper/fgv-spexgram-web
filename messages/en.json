@@ -378,6 +378,7 @@
     "tooShort": "Type at least two characters.",
     "textHint": "Searches album titles, places and descriptions, captions and photographers.",
     "smartHint": "Searches what the photos show, e.g. “stage with smoke”, and can be narrowed with the filters.",
+    "smartLoading": "Searching by content…",
     "visitorHint": "Searches public albums and photos.",
     "loginForMore": "Log in to search everything and by content.",
     "albums": "{count, plural, one {# album} other {# albums}}",
