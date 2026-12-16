@@ -60,6 +60,7 @@ export async function AlbumFilters({ path, search, categories, years, kinds, spe
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="filter-category">{t("category")}</Label>
         <NativeSelect
+          size="sm"
           id="filter-category"
           name="category"
           defaultValue={search.category ?? ""}
@@ -79,6 +80,7 @@ export async function AlbumFilters({ path, search, categories, years, kinds, spe
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="filter-year">{t("year")}</Label>
         <NativeSelect
+          size="sm"
           id="filter-year"
           name="year"
           defaultValue={search.year ?? ""}
@@ -99,6 +101,7 @@ export async function AlbumFilters({ path, search, categories, years, kinds, spe
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filter-decade">{t("decade")}</Label>
           <NativeSelect
+            size="sm"
             id="filter-decade"
             name="decade"
             defaultValue={search.decade ?? ""}
@@ -119,6 +122,7 @@ export async function AlbumFilters({ path, search, categories, years, kinds, spe
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="filter-kind">{t("kind")}</Label>
         <NativeSelect
+          size="sm"
           id="filter-kind"
           name="kind"
           defaultValue={search.kind ?? ""}
@@ -139,6 +143,7 @@ export async function AlbumFilters({ path, search, categories, years, kinds, spe
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filter-spex">{t("spex")}</Label>
           <NativeSelect
+            size="sm"
             id="filter-spex"
             name="spex"
             defaultValue={search.spex ?? ""}
@@ -161,6 +166,7 @@ export async function AlbumFilters({ path, search, categories, years, kinds, spe
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filter-visibility">{t("visibility")}</Label>
           <NativeSelect
+            size="sm"
             id="filter-visibility"
             name="visibility"
             defaultValue={search.visibility ?? ""}
