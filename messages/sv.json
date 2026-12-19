@@ -195,14 +195,13 @@
     "allSpex": "Alla spex",
     "revival": "nyuppsättning",
     "visibility": "Synlighet",
-    "allVisibilities": "Alla",
+    "allVisibilities": "Alla synligheter",
     "visibilities": {
       "UNPUBLISHED": "Opublicerade",
       "PARTICIPANTS": "För medverkande",
       "MEMBERS": "För medlemmar",
       "PUBLIC": "Publika"
     },
-    "filter": "Filtrera",
     "reset": "Rensa filtret",
     "count": "{count, plural, =0 {Inga album} one {# album} other {# album}}",
     "itemCount": "{count, plural, =0 {tomt} one {# bild} other {# bilder}}",

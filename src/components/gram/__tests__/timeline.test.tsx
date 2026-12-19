@@ -114,7 +114,7 @@ describe("Timeline", () => {
       />
     );
 
-    expect(screen.getByRole("heading", { name: /februari 1984/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Februari 1984/ })).toBeInTheDocument();
     expect(screen.queryAllByTestId("timeline-item")).toHaveLength(0);
 
     act(() => sectionOf("m-1984-02").trigger(true));

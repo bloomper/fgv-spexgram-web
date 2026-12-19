@@ -49,7 +49,6 @@ export default async function ManageAlbumsPage({ searchParams }: { searchParams:
         />
         {data && (
           <AlbumFilters
-            path="/manage/albums"
             search={search}
             categories={data.categories}
             years={data.years}

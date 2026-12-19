@@ -31,7 +31,7 @@ type TimelinePhoto = Photo & { item: GalleryItem };
 const RENEW_CHUNK = 200;
 const LONG_PRESS_MS = 450;
 
-/** "februari 1984", or the undated items' label. */
+/** "Februari 1984", with a capital also in Swedish as the label stands alone; or the undated items' label. */
 function useMonthLabel() {
   const locale = useLocale();
   const t = useTranslations("Timeline");
@@ -44,9 +44,11 @@ function useMonthLabel() {
 
       const [year, number] = month.split("-").map(Number);
 
-      return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(
+      const label = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(
         Date.UTC(year, number - 1, 1)
       );
+
+      return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
     },
     [locale, t]
   );
