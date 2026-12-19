@@ -33,7 +33,6 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         />
         {filters && (
           <AlbumFilters
-            path="/map"
             search={search}
             categories={filters.categories}
             years={filters.years}

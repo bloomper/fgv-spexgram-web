@@ -4,7 +4,6 @@ import { getTranslations } from "next-intl/server";
 import { AlbumGrid } from "@/components/gram/album-card";
 import { AlbumFilters } from "@/components/gram/album-filters";
 import { Pager } from "@/components/gram/pager";
-import { KindChips } from "@/components/gram/kind-chips";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { getBrowse } from "@/lib/gram/gram.server";
 import { getViewer } from "@/lib/gram/viewer.server";
@@ -21,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Every album the viewer may see as covers in a grid, newest first, filtered by kind (as chips, from the album kinds),
- * decade, year, category, spex and place.
+ * Every album the viewer may see as covers in a grid, newest first, filtered by category, kind,
+ * decade, year, spex and place.
  */
 export default async function AlbumsPage({ searchParams }: { searchParams: Promise<FilterSearch> }) {
   const t = await getTranslations("Albums");
@@ -36,16 +35,9 @@ export default async function AlbumsPage({ searchParams }: { searchParams: Promi
   return (
     <Page variant="content">
       <PageHeader title={t("title")} />
-      {data && (
-        <KindChips
-          kinds={data.albumKinds}
-          search={search}
-        />
-      )}
       {search.place && <p className="text-sm">{t("atPlace", { place: search.place })}</p>}
       {data && (
         <AlbumFilters
-          path="/albums"
           search={search}
           categories={data.categories}
           years={data.years}

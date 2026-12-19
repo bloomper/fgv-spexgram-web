@@ -1,200 +1,87 @@
-import Form from "next/form";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { SubmitButton } from "@/components/submit-button.client";
-import { Label } from "@bloomper/fgv-web-ui/ui/label";
-import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
+import { FilterBar, FilterReset, FilterSelect } from "@bloomper/fgv-web-ui/shell/url-filters";
 import { kindName } from "@/utils/format";
 import { decadesOf, type FilterSearch } from "@/utils/filters";
 
 type Props = {
-  path: string;
   search: FilterSearch;
   categories: { id: string; name: string }[];
   years: number[];
-  kinds: { id: string; nameSv: string; nameEn: string }[];
+  kinds: { id: string; nameSv: string; nameEn: string; albumCount?: number }[];
   spex?: { id: string; title?: string | null; year?: number | null; revival?: boolean | null }[];
   /** Editors filter by visibility too. */
   editor?: boolean;
-  /** Kept as hidden fields, e.g. the search words. */
-  keep?: Partial<FilterSearch>;
 };
 
+const FILTERS = ["category", "kind", "decade", "year", "spex", "place", "visibility"] as const;
+
 /**
- * Filters for albums (category, year, kind, spex, and visibility for editors) as a form that works without
- * JavaScript and keeps the filter in the address.
+ * Filters for albums (category, kind, decade, year, spex, and visibility for editors) that apply at once and travel in
+ * the address, as in the other applications. The rest of the address, e.g. the search words, is kept.
  */
-export async function AlbumFilters({ path, search, categories, years, kinds, spex, editor, keep }: Props) {
+export async function AlbumFilters({ search, categories, years, kinds, spex, editor }: Props) {
   const t = await getTranslations("Albums");
   const locale = await getLocale();
-  const filtered = Boolean(
-    search.category || search.year || search.decade || search.place || search.kind || search.spex || search.visibility
-  );
-  const decades = decadesOf(years);
+  // Kinds are configured by admins; those without albums are not offered
+  const used = kinds.filter((kind) => kind.albumCount !== 0 || kind.id === search.kind);
 
   return (
-    <Form
-      action={path}
-      role="search"
-      aria-label={t("filters")}
-      key={JSON.stringify(search)}
-      className="grid grid-cols-2 gap-3 rounded-lg border p-3 md:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]"
+    <FilterBar
+      label={t("filters")}
+      values={search}
     >
-      {Object.entries(keep ?? {}).map(([key, value]) =>
-        value ? (
-          <input
-            key={key}
-            type="hidden"
-            name={key}
-            value={value}
-          />
-        ) : null
-      )}
-      {search.place && (
-        <input
-          type="hidden"
-          name="place"
-          value={search.place}
+      <FilterSelect
+        name="category"
+        label={t("category")}
+        allLabel={t("allCategories")}
+        options={categories.map((category) => ({ value: category.id, label: category.name }))}
+      />
+      <FilterSelect
+        name="kind"
+        label={t("kind")}
+        allLabel={t("allKinds")}
+        options={used.map((kind) => ({ value: kind.id, label: kindName(kind, locale) }))}
+      />
+      <FilterSelect
+        name="decade"
+        label={t("decade")}
+        allLabel={t("allDecades")}
+        options={decadesOf(years).map((decade) => ({ value: String(decade), label: t("decadeName", { decade }) }))}
+        clears={["year"]}
+      />
+      <FilterSelect
+        name="year"
+        label={t("year")}
+        allLabel={t("allYears")}
+        options={years.map((year) => ({ value: String(year), label: String(year) }))}
+        clears={["decade"]}
+      />
+      {spex && (
+        <FilterSelect
+          name="spex"
+          label={t("spex")}
+          allLabel={t("allSpex")}
+          options={spex.map((item) => ({
+            value: item.id,
+            label: `${[item.title, item.year].filter(Boolean).join(" ")}${item.revival ? ` (${t("revival")})` : ""}`,
+          }))}
         />
       )}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filter-category">{t("category")}</Label>
-        <NativeSelect
-          size="sm"
-          id="filter-category"
-          name="category"
-          defaultValue={search.category ?? ""}
-          className="w-full"
-        >
-          <NativeSelectOption value="">{t("allCategories")}</NativeSelectOption>
-          {categories.map((category) => (
-            <NativeSelectOption
-              key={category.id}
-              value={category.id}
-            >
-              {category.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filter-year">{t("year")}</Label>
-        <NativeSelect
-          size="sm"
-          id="filter-year"
-          name="year"
-          defaultValue={search.year ?? ""}
-          className="w-full"
-        >
-          <NativeSelectOption value="">{t("allYears")}</NativeSelectOption>
-          {years.map((year) => (
-            <NativeSelectOption
-              key={year}
-              value={String(year)}
-            >
-              {year}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      {decades.length > 1 && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="filter-decade">{t("decade")}</Label>
-          <NativeSelect
-            size="sm"
-            id="filter-decade"
-            name="decade"
-            defaultValue={search.decade ?? ""}
-            className="w-full"
-          >
-            <NativeSelectOption value="">{t("allDecades")}</NativeSelectOption>
-            {decades.map((decade) => (
-              <NativeSelectOption
-                key={decade}
-                value={String(decade)}
-              >
-                {t("decadeName", { decade })}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-      )}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filter-kind">{t("kind")}</Label>
-        <NativeSelect
-          size="sm"
-          id="filter-kind"
-          name="kind"
-          defaultValue={search.kind ?? ""}
-          className="w-full"
-        >
-          <NativeSelectOption value="">{t("allKinds")}</NativeSelectOption>
-          {kinds.map((kind) => (
-            <NativeSelectOption
-              key={kind.id}
-              value={kind.id}
-            >
-              {kindName(kind, locale)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      {spex && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="filter-spex">{t("spex")}</Label>
-          <NativeSelect
-            size="sm"
-            id="filter-spex"
-            name="spex"
-            defaultValue={search.spex ?? ""}
-            className="w-full"
-          >
-            <NativeSelectOption value="">{t("allSpex")}</NativeSelectOption>
-            {spex.map((item) => (
-              <NativeSelectOption
-                key={item.id}
-                value={item.id}
-              >
-                {[item.title, item.year].filter(Boolean).join(" ")}
-                {item.revival ? ` (${t("revival")})` : ""}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-      )}
       {editor && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="filter-visibility">{t("visibility")}</Label>
-          <NativeSelect
-            size="sm"
-            id="filter-visibility"
-            name="visibility"
-            defaultValue={search.visibility ?? ""}
-            className="w-full"
-          >
-            <NativeSelectOption value="">{t("allVisibilities")}</NativeSelectOption>
-            {(["UNPUBLISHED", "PARTICIPANTS", "MEMBERS", "PUBLIC"] as const).map((value) => (
-              <NativeSelectOption
-                key={value}
-                value={value}
-              >
-                {t(`visibilities.${value}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
+        <FilterSelect
+          name="visibility"
+          label={t("visibility")}
+          allLabel={t("allVisibilities")}
+          options={(["UNPUBLISHED", "PARTICIPANTS", "MEMBERS", "PUBLIC"] as const).map((value) => ({
+            value,
+            label: t(`visibilities.${value}`),
+          }))}
+        />
       )}
-      <div className="col-span-2 flex items-end gap-2 md:col-span-1">
-        <SubmitButton>{t("filter")}</SubmitButton>
-        {filtered && (
-          <Link
-            href={path}
-            className="text-link hover:text-link/80 px-2 py-2 text-sm"
-          >
-            {t("reset")}
-          </Link>
-        )}
-      </div>
-    </Form>
+      <FilterReset
+        names={[...FILTERS]}
+        label={t("reset")}
+      />
+    </FilterBar>
   );
 }

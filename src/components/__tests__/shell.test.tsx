@@ -20,17 +20,16 @@ import { LogoText } from "@bloomper/fgv-web-ui/shell/logo-text";
 import { Umami } from "@/components/umami";
 import { AlbumCard, AlbumGrid } from "@/components/gram/album-card";
 import { AlbumFilters } from "@/components/gram/album-filters";
-import { KindChips } from "@/components/gram/kind-chips";
 import { Pager } from "@/components/gram/pager";
 import { SpexflixHint } from "@/components/gram/spexflix-hint";
 import { VisibilityBadge } from "@/components/gram/visibility-badge";
 import type { AlbumCardFieldsFragment } from "@/gql/graphql";
 
-const mocks = vi.hoisted(() => ({ push: vi.fn(), pathname: "/" }));
+const mocks = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), pathname: "/" }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.pathname,
-  useRouter: () => ({ push: mocks.push, refresh: vi.fn() }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace, refresh: vi.fn() }),
   useSearchParams: () => new URLSearchParams("q=finalen"),
 }));
 vi.mock("next/link", () => ({
@@ -220,47 +219,37 @@ describe("the shell", () => {
 });
 
 describe("server components", () => {
-  it("filter albums and keep hidden fields", async () => {
+  it("filter albums at once, keeping the rest of the address", async () => {
+    mocks.pathname = "/albums";
     render(
       await AlbumFilters({
-        path: "/albums",
-        search: { category: "c1", year: "1975" },
+        search: { category: "c1", year: "1975", q: "kören", page: "2" },
         categories: [{ id: "c1", name: "Chalmersspexet" }],
         years: [1975],
-        kinds: [{ id: "k1", nameSv: "Fest", nameEn: "Party" }],
-        spex: [{ id: "s1", title: "Nobel", year: 1975, revival: true }],
-        editor: true,
-        keep: { q: "kören", spex: undefined },
-      })
-    );
-    expect(screen.getByLabelText("category")).toHaveValue("c1");
-    expect(screen.getAllByRole("link").length).toBeGreaterThan(0);
-    expect(document.querySelector("input[type=hidden][name=q]")).toHaveValue("kören");
-  });
-
-  it("filter without anything chosen", async () => {
-    render(await AlbumFilters({ path: "/albums", search: {}, categories: [], years: [], kinds: [] }));
-    expect(screen.queryByLabelText("spex")).not.toBeInTheDocument();
-  });
-
-  it("pick a kind of album as a chip, keeping the rest of the filter", async () => {
-    render(
-      (await KindChips({
         kinds: [
           { id: "k1", nameSv: "Fest", nameEn: "Party", albumCount: 1 },
           { id: "k2", nameSv: "Tom", nameEn: "Empty", albumCount: 0 },
-          { id: "k3", nameSv: "Föreställning", nameEn: "Show", albumCount: 4 },
         ],
-        search: { decade: "1980", kind: "k3", page: "2" },
-      })) as React.ReactElement
+        spex: [{ id: "s1", title: "Nobel", year: 1975, revival: true }],
+        editor: true,
+      })
     );
-    expect(screen.getByRole("link", { name: "Fest" })).toHaveAttribute("href", "/albums?decade=1980&kind=k1");
-    expect(screen.getByRole("link", { name: "allKinds" })).toHaveAttribute("href", "/albums?decade=1980");
-    expect(screen.getByRole("link", { name: "Föreställning" })).toHaveAttribute("aria-current", "page");
-    expect(screen.queryByText("Tom")).not.toBeInTheDocument();
-    expect(
-      await KindChips({ kinds: [{ id: "k1", nameSv: "Fest", nameEn: "Party", albumCount: 1 }], search: {} })
-    ).toBeNull();
+    expect(screen.getByRole("combobox", { name: "category" })).toHaveTextContent("Chalmersspexet");
+    expect(screen.getByRole("combobox", { name: "year" })).toHaveTextContent("1975");
+    expect(screen.getByRole("combobox", { name: "visibility" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("combobox", { name: "kind" }));
+    expect(screen.queryByRole("option", { name: "Tom" })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("option", { name: "Fest" }));
+    expect(mocks.replace).toHaveBeenLastCalledWith("/albums?category=c1&year=1975&q=k%C3%B6ren&kind=k1", {
+      scroll: false,
+    });
+  });
+
+  it("filter without anything chosen", async () => {
+    render(await AlbumFilters({ search: {}, categories: [], years: [], kinds: [] }));
+    expect(screen.queryByRole("combobox", { name: "spex" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "reset" })).not.toBeInTheDocument();
   });
 
   it("page", async () => {

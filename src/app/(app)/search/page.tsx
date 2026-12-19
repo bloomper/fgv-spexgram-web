@@ -116,12 +116,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
       {smart && filters && (
         <AlbumFilters
-          path="/search"
           search={params}
           categories={filters.categories}
           years={filters.years}
           kinds={filters.albumKinds}
-          keep={{ q, smart: "1" }}
         />
       )}
 

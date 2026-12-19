@@ -195,14 +195,13 @@
     "allSpex": "All spex",
     "revival": "revival",
     "visibility": "Visibility",
-    "allVisibilities": "All",
+    "allVisibilities": "All visibilities",
     "visibilities": {
       "UNPUBLISHED": "Unpublished",
       "PARTICIPANTS": "For participants",
       "MEMBERS": "For members",
       "PUBLIC": "Public"
     },
-    "filter": "Filter",
     "reset": "Clear the filter",
     "count": "{count, plural, =0 {No albums} one {# album} other {# albums}}",
     "itemCount": "{count, plural, =0 {empty} one {# item} other {# items}}",
