@@ -1,4 +1,4 @@
-// jsdom ships no IntersectionObserver. vitest.setup.ts installs this one globally; tests trigger it to load more.
+// jsdom ships no IntersectionObserver. vitest.setup.dom.ts installs this one globally; tests trigger it to load more.
 // It lives under src/ because the Docker build copies only src/ and `next build` type-checks the tests too.
 export class MockIntersectionObserver implements IntersectionObserver {
   static instances: MockIntersectionObserver[] = [];
