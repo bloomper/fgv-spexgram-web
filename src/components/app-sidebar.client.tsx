@@ -22,7 +22,7 @@ import {
 
 import { NavMain } from "@bloomper/fgv-web-ui/shell/nav-main";
 import { NavSecondary, SidebarBrand } from "@bloomper/fgv-web-ui/shell/sidebar-parts";
-import { NavUser, type SessionUser } from "@/components/nav-user.client";
+import { NavUser, type SessionUser } from "@bloomper/fgv-web-ui/shell/nav-user";
 import { LoginButton } from "@/components/login-button.client";
 import { Sidebar, SidebarContent, SidebarFooter, useSidebar } from "@bloomper/fgv-web-ui/ui/sidebar";
 import { Role } from "@/types/auth";

@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { ReportDialog, type ReportViewer } from "@/components/gram/report-dialog.client";
 import { altText, downloadName, type GalleryItem, isShowable } from "@/utils/gram";
 import { formatDay } from "@/utils/format";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { downloadFile } from "@/components/gram/download.client";
 import { InfoPanel } from "@/components/gram/info-panel.client";
 import { favouriteAction } from "@/app/(app)/actions.server";

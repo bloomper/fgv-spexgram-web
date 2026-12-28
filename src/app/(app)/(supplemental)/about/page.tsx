@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { publicMetadata } from "@/lib/gram/metadata.server";
-import { AboutPage } from "@/components/about-page.client";
+import { AboutPage } from "@bloomper/fgv-web-ui/shell/about-page";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("About");

@@ -53,7 +53,7 @@ vi.mock("@/app/(app)/manage/actions.server", () => ({
 }));
 vi.mock("@bloomper/fgv-web-ui/shell/dialogs", () => ({ useDialogs: () => mocks.dialogs }));
 vi.mock("@/components/gram/download.client", () => ({ downloadFile: mocks.downloadFile }));
-vi.mock("@/utils/umami", () => ({ track: vi.fn() }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: vi.fn() }));
 // jsdom has no layout: a plain list calls the timeline's own render functions
 vi.mock("react-photo-album", () => ({
   RowsPhotoAlbum: ({

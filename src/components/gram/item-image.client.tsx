@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImageOff, Loader2, Play, TriangleAlert } from "lucide-react";
 import type { ItemStatus, ItemType } from "@/gql/graphql";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { thumbhashUrl } from "@/utils/timeline";
 
 type Props = {

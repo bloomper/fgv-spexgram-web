@@ -4,7 +4,7 @@ import Link from "next/link";
 import React, { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Search } from "lucide-react";
-import { SubmitButton } from "@/components/submit-button.client";
+import { SubmitButton } from "@bloomper/fgv-web-ui/shell/submit-button";
 import {
   Empty,
   EmptyContent,

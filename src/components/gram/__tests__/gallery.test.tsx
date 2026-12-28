@@ -27,7 +27,7 @@ vi.mock("@/app/(app)/actions.server", () => ({
   reportAction: vi.fn(),
 }));
 vi.mock("@/components/gram/download.client", () => ({ downloadFile: mocks.downloadFile }));
-vi.mock("@/utils/umami", () => ({ track: mocks.track }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: mocks.track }));
 // jsdom has no layout, so the justified grid would place nothing: a plain list calls the gallery's own render functions
 vi.mock("react-photo-album", () => ({
   RowsPhotoAlbum: ({

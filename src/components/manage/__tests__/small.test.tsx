@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ useRouter: () => mocks.router }));
 vi.mock("sonner", () => ({ toast: mocks.toast }));
-vi.mock("@/utils/umami", () => ({ track: vi.fn() }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: vi.fn() }));
 vi.mock("@/app/(app)/manage/actions.server", () => mocks.manage);
 vi.mock("@/app/(app)/actions.server", () => mocks.app);
 vi.mock("@bloomper/fgv-web-ui/shell/dialogs", () => ({ useDialogs: () => mocks.dialogs }));

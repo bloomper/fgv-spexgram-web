@@ -9,7 +9,7 @@ import { Crop, Eye, FolderInput, ImageIcon, PenLine, Trash2, User } from "lucide
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
-import { DatePicker } from "@/components/date-picker.client";
+import { DatePicker } from "@bloomper/fgv-web-ui/shell/date-picker";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@bloomper/fgv-web-ui/ui/dialog";
@@ -27,10 +27,10 @@ import {
   splitAlbumAction,
 } from "@/app/(app)/manage/actions.server";
 import type { Visibility } from "@/gql/graphql";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import { altText, type GalleryItem, VISIBILITIES } from "@/utils/gram";
 import { formatPeriod } from "@/utils/format";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 
 /** Joins the date and time fields of the edit form into a local date-time, or null without a date. */

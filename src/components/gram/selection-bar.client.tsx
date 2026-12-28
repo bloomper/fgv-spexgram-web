@@ -28,7 +28,7 @@ import {
 } from "@/app/(app)/manage/actions.server";
 import { downloadName, type GalleryItem, VISIBILITIES } from "@/utils/gram";
 import { formatPeriod } from "@/utils/format";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 import type { Visibility } from "@/gql/graphql";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

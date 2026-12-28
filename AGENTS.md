@@ -38,7 +38,7 @@ endpoints for tus uploads and albums as zips; the files themselves come from the
 - Cache Components is on. `(app)/layout.tsx` keeps `export const instant = false`. The root layout's metadata stays
   static; pages set their own titles, robots and Open Graph tags (`src/lib/gram/metadata.server.ts`).
 - Cache Components keeps visited pages alive, so a client component that copies a server prop into state uses
-  `useServerState` (`src/hooks/use-server-state.client.ts`), never `useState(prop)`. Never revalidate or refresh a page
+  `useServerState` (`@bloomper/fgv-web-ui/hooks/use-server-state`), never `useState(prop)`. Never revalidate or refresh a page
   that may be playing a video: each render signs new media addresses and the video starts over.
 - Locale is a cookie (`sv` default); messages in `messages/{sv,en}.json`. The theme is dark by default. Swedish says
   "film/filmer" for videos, never "video", and "bild/bilder" for photos ("bilder och filmer" for items).
@@ -105,6 +105,11 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - The shell's texts live in the package under `FgvUi`; `withFgvMessages` adds them wherever messages are loaded
   (`src/i18n/request.ts`, `src/app/layout.tsx`, `changeLocale` in `src/app/provider.client.tsx`), and
   `FgvShellProvider` there hands the shell `changeLocale` and Umami's `track`.
+- What every application does alike is the package's too, never a local copy: `AppProvider` (wrapped in
+  `src/app/provider.client.tsx`), `NavUser`, `LogoutButton`, the About, Support and error pages, `FormValidation`,
+  `DatePicker`, `FileInput`, `SubmitButton`, `PeriodFilter`, `ChangeLog` (bound to this application's log in
+  `src/components/audit/change-log.tsx`), `RunJobButton`, and in `server/` Umami, Gravatar and the login-error
+  route. The package's README lists them. Roles, sessions and the GraphQL client are the application's own.
 - Installing needs a token, even locally: `.npmrc` reads `NODE_AUTH_TOKEN` (a token with `read:packages`). CI uses
   `GITHUB_TOKEN`, and the image build gets it as the `npm_token` build secret.
 - Vitest inlines the package (`server.deps.inline`) so the mocks in the setup file reach it.
@@ -201,12 +206,12 @@ application a logo or colours of its own; the name "Spexgram" is shown as text (
 
 ## Consent and visitor statistics
 
-The cookie banner is c15t (`src/components/consent-manager.client.tsx`) in offline mode with only the `necessary`
+The cookie banner is c15t (`@bloomper/fgv-web-ui/shell/consent-manager`) in offline mode with only the `necessary`
 category. Umami, self-hosted in `fgv-infra-deploy`, is reached server-side at `UMAMI_URL`: `src/app/stats/` serves the
-tracker as `/stats/script.js` and forwards `/stats/api/send`. `src/components/umami.tsx` renders nothing unless
+tracker as `/stats/script.js` and forwards `/stats/api/send`. `@bloomper/fgv-web-ui/server/umami` renders nothing unless
 `UMAMI_URL` and `UMAMI_WEBSITE_ID` are both set, and drops query strings. Visitors are counted like everyone else.
 
-Custom events go through `track()` (`src/utils/umami.ts`); event data is enum values, counts and booleans only.
+Custom events go through `track()` (`@bloomper/fgv-web-ui/shell/track`); event data is enum values, counts and booleans only.
 Events: `item-download` (`original`), `item-report` (`reason`, `visitor`), `item-upload` and `contribution-upload`
 (`outcome`), `contribution-withdraw`, `contribution-review` (`accepted`, `count`), `album-suggest`, `album-create`
 (`spex`), `album-visibility` (`visibility`, `items`), `albums-publish`
