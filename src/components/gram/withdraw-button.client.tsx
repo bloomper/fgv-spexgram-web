@@ -7,7 +7,7 @@ import { Undo2 } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { withdrawContributionAction } from "@/app/(app)/actions.server";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Takes back a contribution that is still waiting for review; its file is deleted.

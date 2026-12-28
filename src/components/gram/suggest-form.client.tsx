@@ -7,13 +7,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
-import { DatePicker } from "@/components/date-picker.client";
+import { DatePicker } from "@bloomper/fgv-web-ui/shell/date-picker";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
 import { suggestAlbumAction } from "@/app/(app)/actions.server";
 import { kindName } from "@/utils/format";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Suggests a new album with a title, date and description; the member can contribute to it at once, and it is

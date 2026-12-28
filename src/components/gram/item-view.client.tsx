@@ -9,9 +9,9 @@ import { ItemImage } from "@/components/gram/item-image.client";
 import { ReportDialog, type ReportViewer } from "@/components/gram/report-dialog.client";
 import { downloadFile } from "@/components/gram/download.client";
 import { renewItemsAction } from "@/app/(app)/actions.server";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import { altText, downloadName, type GalleryItem, isShowable } from "@/utils/gram";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * One item large on its own page: the photo, or the video playing in the page from its signed address. When the

@@ -24,7 +24,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/components/upload/tus.client", () => ({ uploadFile: mocks.uploadFile }));
 vi.mock("@/app/(app)/actions.server", () => ({ addUploadsAction: mocks.addUploadsAction }));
-vi.mock("@/utils/umami", () => ({ track: mocks.track }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: mocks.track }));
 
 const target: UploadTarget = { albumId: "a1", albumTitle: "Nobel 1975", mode: "items", maxBytes: 1000 };
 const file = (name: string, size = 10) => new File([new Uint8Array(size)], name, { type: "image/jpeg" });

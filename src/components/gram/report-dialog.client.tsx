@@ -19,7 +19,7 @@ import {
 import { Turnstile } from "@/components/gram/turnstile.client";
 import { reportAction } from "@/app/(app)/actions.server";
 import type { ReportReason } from "@/gql/graphql";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 const REASONS: ReportReason[] = ["I_AM_IN_IT", "WRONG_CAPTION_OR_ALBUM", "INAPPROPRIATE", "OTHER"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

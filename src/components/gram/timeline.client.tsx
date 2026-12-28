@@ -24,7 +24,7 @@ import {
   type TimelineMonth,
 } from "@/utils/timeline";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 type TimelinePhoto = Photo & { item: GalleryItem };
 
@@ -337,7 +337,7 @@ export function Timeline({
                       aria-label={dayLabel}
                       className="space-y-1"
                     >
-                      <h3 className="group/day bg-background/95 sticky top-[calc(var(--header-height)+2.5rem)] z-[5] flex items-center gap-2 py-1 text-sm font-medium backdrop-blur">
+                      <h3 className="fgv-page-bar group/day bg-background/95 sticky top-[calc(var(--header-height)+var(--spex-edge,0px)+2.5rem)] z-[5] flex items-center gap-2 py-1 text-sm font-medium backdrop-blur">
                         {member && (
                           <button
                             type="button"
@@ -549,7 +549,7 @@ function MonthSection({
         loaded ? { contentVisibility: "auto", containIntrinsicSize: `auto ${estimate}px` } : { minHeight: estimate }
       }
     >
-      <h2 className="bg-background/95 sticky top-(--header-height) z-10 flex items-baseline gap-2 py-2 text-lg font-semibold backdrop-blur">
+      <h2 className="fgv-page-bar bg-background/95 sticky top-(--header-height) z-10 flex items-baseline gap-2 py-2 text-lg font-semibold backdrop-blur">
         {label} <span className="text-muted-foreground text-sm font-normal">{t("count", { count })}</span>
       </h2>
       {failed ? (
@@ -607,7 +607,7 @@ function Scrubber({
   return (
     <nav
       aria-label={ariaLabel}
-      className="sticky top-[calc(var(--header-height)+0.5rem)] h-[calc(100svh-var(--header-height)-1rem)] w-10 shrink-0 select-none sm:w-12"
+      className="sticky top-[calc(var(--header-height)+var(--spex-edge,0px)+0.5rem)] h-[calc(100svh-var(--header-height)-var(--spex-edge,0px)-1rem)] w-10 shrink-0 select-none sm:w-12"
     >
       <div
         ref={bar}

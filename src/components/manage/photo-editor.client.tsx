@@ -6,10 +6,27 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FlipHorizontal2, LoaderCircle, RotateCcw, RotateCw, Undo2 } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@bloomper/fgv-web-ui/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@bloomper/fgv-web-ui/ui/dialog";
 import { editPhotoAction, photoEditAction } from "@/app/(app)/manage/actions.server";
-import { type Crop, type Edit, aspectCrop, FULL, isWhole, mirrorEdit, NO_EDIT, resizeCrop, rotateEdit } from "@/utils/photo-edit";
-import { track } from "@/utils/umami";
+import {
+  type Crop,
+  type Edit,
+  aspectCrop,
+  FULL,
+  isWhole,
+  mirrorEdit,
+  NO_EDIT,
+  resizeCrop,
+  rotateEdit,
+} from "@/utils/photo-edit";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 type Source = { url: string; width: number; height: number };
 
@@ -25,9 +42,14 @@ type Aspect = (typeof ASPECTS)[number]["key"];
 
 /** The handles: which edges each one moves, -1 the left or top, 1 the right or bottom. */
 const HANDLES = [
-  [-1, -1], [0, -1], [1, -1],
-  [-1, 0], [1, 0],
-  [-1, 1], [0, 1], [1, 1],
+  [-1, -1],
+  [0, -1],
+  [1, -1],
+  [-1, 0],
+  [1, 0],
+  [-1, 1],
+  [0, 1],
+  [1, 1],
 ] as const;
 
 const STEP = 0.01;
@@ -80,7 +102,10 @@ export function PhotoEditor({
 
   const quarter = edit.rotation === 90 || edit.rotation === 270;
   // The size of the photo as the editor sees it, turned
-  const shown = source && { width: quarter ? source.height : source.width, height: quarter ? source.width : source.height };
+  const shown = source && {
+    width: quarter ? source.height : source.width,
+    height: quarter ? source.width : source.height,
+  };
   const ratioOf = (key: Aspect) => {
     const ratio = ASPECTS.find((option) => option.key === key)?.ratio ?? null;
 
@@ -248,7 +273,9 @@ function Stage({
   onCrop: (crop: Crop) => void;
 }) {
   const stage = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ handle: readonly [number, number] | null; from: { x: number; y: number }; crop: Crop } | null>(null);
+  const drag = useRef<{ handle: readonly [number, number] | null; from: { x: number; y: number }; crop: Crop } | null>(
+    null
+  );
   const quarter = edit.rotation === 90 || edit.rotation === 270;
   const { crop } = edit;
 

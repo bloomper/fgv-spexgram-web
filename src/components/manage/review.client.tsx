@@ -16,7 +16,7 @@ import {
 } from "@/app/(app)/manage/actions.server";
 import { altText, type GalleryItem } from "@/utils/gram";
 import { formatInstant, formatPeriod } from "@/utils/format";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 
 type Suggestion = {

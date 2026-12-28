@@ -9,9 +9,9 @@ import { Checkbox } from "@bloomper/fgv-web-ui/ui/checkbox";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { setAlbumVisibilityAction } from "@/app/(app)/manage/actions.server";
 import type { Visibility } from "@/gql/graphql";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import { ALBUM_VISIBILITIES, publicAfter } from "@/utils/gram";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Who sees the album: unpublished, those active in its spex, members or public, optionally setting every item to the

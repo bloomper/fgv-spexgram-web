@@ -13,7 +13,7 @@ import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { publishAlbumsAction } from "@/app/(app)/manage/actions.server";
 import { formatPeriod, kindName, type KindName } from "@/utils/format";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /** The visibilities an album is published with; members' first, as the default. */
 const TARGETS = ["MEMBERS", "PUBLIC"] as const;
@@ -190,9 +190,7 @@ export function BulkPublish({ albums }: { albums: AlbumToPublish[] }) {
                   .filter(Boolean)
                   .join(" · ")}
               </span>
-              <span className="text-muted-foreground text-xs tabular-nums">
-                {t("items", { count: album.items })}
-              </span>
+              <span className="text-muted-foreground text-xs tabular-nums">{t("items", { count: album.items })}</span>
               {album.held > 0 && <Badge variant="outline">{t("held", { count: album.held })}</Badge>}
             </li>
           ))}

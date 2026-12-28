@@ -17,7 +17,7 @@ import {
 import { uploadFile } from "@/components/upload/tus.client";
 import { addUploadsAction } from "@/app/(app)/actions.server";
 import type { UploadResultView } from "@/utils/gram";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 export type UploadMode = "items" | "contribution";
 
