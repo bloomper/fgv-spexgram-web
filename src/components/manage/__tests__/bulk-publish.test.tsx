@@ -64,6 +64,10 @@ describe("BulkPublish", () => {
     expect(mocks.dialogs.confirm.mock.calls[0][0].description).toContain(
       `confirmMembers:${JSON.stringify({ count: 15 })}`
     );
+    // Marked public, they are for visitors also in an album for members
+    expect(mocks.dialogs.confirm.mock.calls[0][0].description).toContain(
+      `confirmStillPublic:${JSON.stringify({ count: 1 })}`
+    );
     expect(mocks.toast.success).toHaveBeenCalledWith(`published:${JSON.stringify({ albums: 2, items: 15 })}`);
     expect(mocks.track).toHaveBeenCalledWith("albums-publish", { visibility: "MEMBERS", count: 2, items: 15 });
     await waitFor(() => expect(mocks.router.refresh).toHaveBeenCalled());

@@ -7,6 +7,7 @@ import {
   mergeShown,
   needsRenewal,
   publicAfter,
+  publicNow,
   sameFile,
 } from "@/utils/gram";
 
@@ -124,5 +125,18 @@ describe("gram", () => {
 
     expect(publicAfter(counts, false)).toBe(2);
     expect(publicAfter(counts, true)).toBe(13);
+  });
+
+  it("counts the items visitors see once marked public, and those their album keeps from them", () => {
+    expect(
+      publicNow([
+        { visibility: "MEMBERS", album: "MEMBERS" },
+        { visibility: "UNPUBLISHED", album: "PUBLIC" },
+        { visibility: "PUBLIC", album: "PUBLIC" },
+        { visibility: "MEMBERS", album: "PARTICIPANTS" },
+        { visibility: "MEMBERS", album: "UNPUBLISHED" },
+        { visibility: "UNPUBLISHED", album: null },
+      ])
+    ).toEqual({ shown: 2, held: 3 });
   });
 });

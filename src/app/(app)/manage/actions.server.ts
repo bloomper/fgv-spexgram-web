@@ -6,6 +6,7 @@ import {
   albumsMerge,
   albumSplit,
   albumDelete,
+  albumFromItems,
   albumRestore,
   albumSetCover,
   albumSetVisibility,
@@ -163,31 +164,38 @@ export async function createAlbumAction(input: AlbumInput): Promise<ActionResult
   });
 }
 
-export async function updateAlbumAction(id: string, input: AlbumInput): Promise<ActionResult<null>> {
+/** Changes an album's fields; a spex is added to an album for participants only when `widerAudience` confirms it. */
+export async function updateAlbumAction(
+  id: string,
+  input: AlbumInput,
+  widerAudience = false
+): Promise<ActionResult<null>> {
   requireId(id);
   const clean = cleanAlbum(input);
 
   return editor(async () => {
-    await albumUpdate(id, clean);
+    await albumUpdate(id, clean, widerAudience === true);
     changed([id]);
     return null;
   });
 }
 
 /**
- * The data is how many items kept their visibility because an open report hides them.
+ * The data is how many items kept their visibility because an open report hides them. An album for participants is
+ * published for more people only when `widerAudience` confirms it.
  */
 export async function setAlbumVisibilityAction(
   id: string,
   visibility: Visibility,
-  items: boolean
+  items: boolean,
+  widerAudience = false
 ): Promise<ActionResult<number>> {
   requireId(id);
   if (!ALBUM_VISIBILITIES.has(visibility)) {
     throw new Error("Invalid visibility");
   }
   return editor(async () => {
-    const skipped = await albumSetVisibility(id, visibility, items);
+    const skipped = await albumSetVisibility(id, visibility, items, widerAudience === true);
 
     changed([id]);
     return skipped;
@@ -401,7 +409,8 @@ export async function emptyTrashAction(): Promise<ActionResult<null>> {
 }
 
 /**
- * Creates an album from unsorted items: the album, then the items moved into it. The data is the album's id.
+ * Creates an album from items, unsorted or of other albums: for participants when some are from an album that is, else
+ * unpublished. The data is the album's id.
  */
 export async function albumFromItemsAction(
   title: string,
@@ -413,11 +422,8 @@ export async function albumFromItemsAction(
     throw new Error("Invalid date");
   }
   return editor(async () => {
-    const created = await albumCreate({ spexIds: [], title: title.trim().slice(0, 200), dateFrom });
+    const created = await albumFromItems(title.trim().slice(0, 200), dateFrom, ids);
 
-    if (created?.id) {
-      await itemsUpdate(ids, { albumId: created.id });
-    }
     changed([created?.id]);
     return created?.id;
   });

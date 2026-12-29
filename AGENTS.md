@@ -172,8 +172,14 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   any other is found through `search` (the server merges albums of any spex); suggestions and trashed albums are not
   offered.
 - **A wider audience**: only an album says that its items are for participants, so the server refuses (`WIDER_AUDIENCE`)
-  to move or merge them into an album more people see. `useWiderAudience()` asks the editor in the server's words and
-  sends the change again with `widerAudience`; every move and merge goes through it.
+  to move or merge them into an album more people see, to publish the album for more people and to add a spex to it.
+  `useWiderAudience()` asks the editor in the server's words and sends the change again with `widerAudience`; every
+  move, merge and `AlbumForm` goes through it, while `VisibilityControl` says it in its own confirmation. An unpublished
+  album that was for participants, or got their photos, is `participantsOnly`: the same applies to it, and _Publish_
+  does not list it. A new album of a selection (`albumFromItems`) is for participants when some of the photos were.
+- **Who sees what is made public** is always told truly: items marked public show to visitors also in an album for
+  members (`confirmStillPublic`), not in an unpublished one or one for participants (`publicNow()`); leaving participants
+  for members, they become members' items.
 - **Photo edits** (`PhotoEditor`): turn a quarter left or right, mirror, and a crop frame (free, square, 4:3, 3:2,
   16:9, landscape or portrait as the photo is shown) dragged, resized by its handles or moved with the arrow keys
   (Shift resizes). It shows `itemPhotoEdit`'s `sourceUrl`, the preview without edits, turned and mirrored with CSS

@@ -44,6 +44,7 @@ const manager = (props: Partial<Parameters<typeof ItemsManager>[0]> = {}) =>
       items={items}
       coverId="i2"
       spexflixUrl="https://spexflix"
+      albumVisibility="MEMBERS"
       maxBytes={1000}
       {...props}
     />
@@ -166,6 +167,18 @@ describe("ItemsManager", () => {
     expect(mocks.actions.trashItemsAction).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "trash" }));
     await waitFor(() => expect(mocks.actions.trashItemsAction).toHaveBeenCalledWith(["i1", "i2"], true, ["a1"]));
+  });
+
+  it("tells the truth about who sees items made public in an album that is not published for visitors", async () => {
+    manager({ albumVisibility: "PARTICIPANTS" });
+    await selectFirstTwo();
+    mocks.dialogs.choose.mockResolvedValueOnce("PUBLIC");
+    await userEvent.click(screen.getByRole("button", { name: "visibility" }));
+    await waitFor(() =>
+      expect(mocks.dialogs.confirm).toHaveBeenCalledWith(
+        expect.objectContaining({ description: "publicHeldParticipants" })
+      )
+    );
   });
 
   it("moves out of an album for participants to one more people see only when the editor confirms it", async () => {

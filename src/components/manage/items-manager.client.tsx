@@ -30,7 +30,7 @@ import {
 } from "@/app/(app)/manage/actions.server";
 import type { Visibility } from "@/gql/graphql";
 import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
-import { altText, type GalleryItem, VISIBILITIES } from "@/utils/gram";
+import { altText, type GalleryItem, publicNow, VISIBILITIES } from "@/utils/gram";
 import { formatPeriod } from "@/utils/format";
 import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
@@ -52,6 +52,7 @@ export function ItemsManager({
   coverId,
   spexflixUrl,
   openItem,
+  albumVisibility,
   maxBytes,
 }: {
   albumId: string | null;
@@ -61,6 +62,8 @@ export function ItemsManager({
   spexflixUrl?: string | null;
   /** An item to open at once, e.g. from its page's *Edit*; it may be on another page of the album. */
   openItem?: ManagedItem | null;
+  /** Who sees the album, `PARTICIPANTS` also for an unpublished one that is for them. */
+  albumVisibility: Visibility;
   /** The largest file accepted, for replacing an item's file. */
   maxBytes: number;
 }) {
@@ -143,10 +146,17 @@ export function ItemsManager({
       return;
     }
     if (chosen === "PUBLIC") {
-      const newly = items.filter((item) => selected.has(item.id) && item.visibility !== "PUBLIC").length;
+      const { shown, held } = publicNow(
+        items
+          .filter((item) => selected.has(item.id))
+          .map((item) => ({ visibility: item.visibility, album: albumVisibility }))
+      );
       const confirmed = await dialogs.confirm({
         title: t("publicTitle"),
-        description: t("publicText", { count: newly }),
+        description:
+          held === 0
+            ? t("publicText", { count: shown })
+            : t(albumVisibility === "PARTICIPANTS" ? "publicHeldParticipants" : "publicHeldUnpublished"),
         confirmLabel: t("makePublic"),
         destructive: true,
       });

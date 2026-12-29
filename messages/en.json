@@ -466,6 +466,10 @@
     "confirmTitle": "Make the album {visibility}?",
     "confirmPublic": "The album becomes visible to everyone, also visitors who are not logged in, with {count, plural, =0 {no photos or videos} one {# photo or video} other {# photos and videos}}.",
     "confirmMembers": "The album becomes visible to everyone with access to Spexgram, but not to visitors.",
+    "confirmStillPublic": "{count, plural, one {# photo or video that is itself public is} other {# photos and videos that are themselves public are}} shown to visitors anyway, each at its own address.",
+    "confirmWider": "The album is only for those active in its spex, and now more people will see it.",
+    "confirmStaysForParticipants": "It is still only for those active in its spex: it is not published together with other albums, and you are asked to confirm if more people are to see it.",
+    "participantsOnly": "The album is unpublished but only for those active in its spex: it was for them, or has photos of an album that is. It is published from here, not together with other albums.",
     "confirmParticipants": "The album becomes visible only to members who took part in its spex and to editors, not to other members or visitors.",
     "confirmUnpublished": "The album is hidden from everyone but editors.",
     "confirmItems": "All {count} photos and videos get the same visibility.",
@@ -475,12 +479,18 @@
   },
   "WiderAudience": {
     "title": "Show to more people?",
-    "question": "Do you want to move them anyway?",
-    "confirm": "Move and show to more"
+    "move": {
+      "question": "Do you want to move them anyway?",
+      "confirm": "Move and show to more"
+    },
+    "save": {
+      "question": "Do you want to save anyway?",
+      "confirm": "Save and show to more"
+    }
   },
   "BulkPublish": {
     "title": "Publish albums",
-    "description": "Unpublished albums, e.g. after an import: publish some or all at once, with their unpublished photos and videos. Contributions waiting for review and reported items have their own review and are left as they are, as are suggested albums.",
+    "description": "Unpublished albums, e.g. after an import: publish some or all at once, with their unpublished photos and videos. Contributions waiting for review and reported items have their own review and are left as they are, as are suggested albums. Albums for participants are not shown here; they are published from their own pages.",
     "visibility": "Publish for",
     "describe": {
       "MEMBERS": "Everyone with access to Spexgram sees the albums.",
@@ -498,6 +508,7 @@
     "confirmAll": "Publish all {count, plural, one {# unpublished album} other {# unpublished albums}} {visibility, select, PUBLIC {publicly} other {for members}}?",
     "confirmMembers": "The albums become visible to everyone with access to Spexgram, with {count, plural, =0 {no unpublished photos or videos} one {# unpublished photo or video} other {# unpublished photos and videos}}.",
     "confirmPublic": "The albums become visible to everyone, also visitors who are not logged in, with {count, plural, =0 {no photos or videos} one {# photo or video} other {# photos and videos}}.",
+    "confirmStillPublic": "{count, plural, one {# photo or video that is already public is} other {# photos and videos that are already public are}} shown to visitors too.",
     "confirmHeld": "{count, plural, one {# contribution or reported item is} other {# contributions and reported items are}} left to their own review.",
     "confirmUndo": "Each can be unpublished again on its own page.",
     "publish": "Publish",
@@ -528,6 +539,8 @@
     "visibilityTitle": "Visibility for {count} selected",
     "publicTitle": "Make them public?",
     "publicText": "{count, plural, =0 {No new photos or videos} one {# photo or video} other {# photos and videos}} become visible to visitors who are not logged in, each at its own address, even if the album is for members.",
+    "publicHeldParticipants": "The album is only for those active in its spex, so visitors do not see them now. They will if the album is made public.",
+    "publicHeldUnpublished": "The album is unpublished, so visitors do not see them now. They will once the album is published, even if it is for members.",
     "makePublic": "Make public",
     "moveTitle": "Move {count} selected to",
     "trashTitle": "Move {count} selected to the trash?",
@@ -890,7 +903,9 @@
       "PUBLIC": "Public"
     },
     "publicTitle": "Make them public?",
-    "publicText": "{count, plural, one {# photo or video becomes visible to everyone, also visitors who are not logged in.} other {# photos and videos become visible to everyone, also visitors who are not logged in.}}",
+    "publicHeld": "{count, plural, one {# is in an album that is unpublished or only for participants and is} other {# are in albums that are unpublished or only for participants and are}} not shown to visitors now.",
+    "newForParticipants": "Some of them are from albums for participants, so the new album is also only for those active in the spex.",
+    "publicText": "{count, plural, =0 {No more photos or videos become visible to visitors.} one {# photo or video becomes visible to everyone, also visitors who are not logged in.} other {# photos and videos become visible to everyone, also visitors who are not logged in.}}",
     "skipped": "{count, plural, one {# kept its visibility because a report hides it} other {# kept their visibility because reports hide them}}",
     "visibilitySet": "The visibility was changed",
     "date": "Date",

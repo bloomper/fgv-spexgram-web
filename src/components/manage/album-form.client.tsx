@@ -27,6 +27,7 @@ export type AlbumFormValue = {
   place: string | null;
   description: string | null;
 };
+import { useWiderAudience } from "@/components/manage/use-wider-audience.client";
 
 type Kind = { id: string; nameSv: string; nameEn: string; isDefault: boolean };
 
@@ -47,6 +48,7 @@ export function AlbumForm({
   const t = useTranslations("ManageAlbum");
   const locale = useLocale();
   const router = useRouter();
+  const confirmWider = useWiderAudience();
   const [spex, setSpex] = useServerState<PickedSpex[]>(album?.spex ?? [], (list) => list.map((item) => item.id).join());
   const [none, setNone] = useServerState(album ? album.spex.length === 0 : false);
   const [pending, start] = useTransition();
@@ -88,8 +90,12 @@ export function AlbumForm({
 
         start(async () => {
           if (album?.id) {
-            const result = await updateAlbumAction(album.id, input);
+            const id = album.id;
+            const result = await confirmWider((widerAudience) => updateAlbumAction(id, input, widerAudience), "save");
 
+            if (result === null) {
+              return;
+            }
             if (result.ok) {
               toast.success(t("saved"));
               router.refresh();

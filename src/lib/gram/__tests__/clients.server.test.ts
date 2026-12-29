@@ -48,8 +48,8 @@ describe("the GraphQL clients", () => {
     expect(await gram.getMySuggestions()).toEqual({ suggestions: [{ id: "s1" }], kinds: [{ id: "k1" }] });
 
     runMutation.mockResolvedValue({ albumSetVisibility: { skipped: 3 } });
-    expect(await manage.albumSetVisibility("a1", "PUBLIC", true)).toBe(3);
-    expect(runMutation.mock.calls.at(-1)?.[1]).toEqual({ id: "a1", visibility: "PUBLIC", items: true });
+    expect(await manage.albumSetVisibility("a1", "PUBLIC", true, false)).toBe(3);
+    expect(runMutation.mock.calls.at(-1)?.[1]).toEqual({ id: "a1", visibility: "PUBLIC", items: true, widerAudience: false });
 
     runMutation.mockResolvedValue({ itemsUpdate: { skipped: 1 } });
     expect(await manage.itemsUpdate(["i1"], { caption: "Hej" } as never)).toBe(1);

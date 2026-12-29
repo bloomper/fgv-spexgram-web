@@ -88,6 +88,7 @@ function album(n, title, extra = {}) {
     place: "Chalmers kårhus",
     description: null,
     visibility: "MEMBERS",
+    participantsOnly: false,
     coverItemId: null,
     suggestedBy: null,
     trashedAt: null,
@@ -531,18 +532,27 @@ function uploadResult(persona, uploadId, a, contribution) {
   };
 }
 
-/** Photos of an album for participants are shown to more people elsewhere only when the editor confirms it. */
+/** An album for participants, or an unpublished one that is for them once published. */
+const forParticipants = (a) => a.visibility === "PARTICIPANTS" || a.participantsOnly;
+
+/**
+ * Photos of an album for participants are shown to more people elsewhere only when the editor confirms it; an
+ * unpublished album that takes them is for participants too.
+ */
 function requireNarrower(from, to, confirmed) {
-  const party = from.find((a) => a && a.id !== to.id && a.visibility === "PARTICIPANTS");
+  const party = from.find((a) => a && a.id !== to.id && forParticipants(a));
   const wider =
     RANK[to.visibility] > RANK.PARTICIPANTS ||
-    (to.visibility === "PARTICIPANTS" && party && !to.spexIds.every((id) => party.spexIds.includes(id)));
+    (RANK[to.visibility] <= RANK.PARTICIPANTS && party && !to.spexIds.every((id) => party.spexIds.includes(id)));
 
   if (party && wider && !confirmed) {
     throw new GraphQLError(
       "WIDER_AUDIENCE",
-      `Bilderna och filmerna i "${party.title}" visas bara för de medverkande i dess spex. I "${to.title}" kan alla medlemmar se dem.`
+      `Bilderna och filmerna i "${party.title}" är bara för de medverkande i dess spex. I "${to.title}" kan alla medlemmar se dem.`
     );
+  }
+  if (party && !confirmed && to.visibility === "UNPUBLISHED") {
+    to.participantsOnly = true;
   }
 }
 
@@ -995,16 +1005,40 @@ const resolvers = {
     audit(persona, "CREATE", "ALBUM", created.id, `Skapade albumet ${created.title}`);
     return { albumCreate: { id: created.id } };
   },
-  AlbumUpdate: (persona, { id, input }) => {
+  AlbumFromItems: (persona, { title, dateFrom, itemIds }) => {
+    const found = editableItems(persona, itemIds);
+    const parties = found.map((i) => albumById(i.albumId)).filter((a) => a && forParticipants(a));
+    const created = album(state.nextId++, title, {
+      dateFrom: dateFrom ?? null,
+      place: null,
+      visibility: parties.length ? "PARTICIPANTS" : "UNPUBLISHED",
+      spexIds: parties.length ? parties[0].spexIds : [],
+      createdAt: new Date().toISOString(),
+    });
+
+    state.albums.push(created);
+    found.forEach((i) => {
+      i.albumId = created.id;
+    });
+    return { albumFromItems: { id: created.id } };
+  },
+  AlbumUpdate: (persona, { id, input, widerAudience }) => {
     requireEditor(persona);
 
     const a = albumById(id);
+
+    if (forParticipants(a) && !widerAudience && (input.spexIds ?? []).some((spex) => !a.spexIds.includes(spex))) {
+      throw new GraphQLError(
+        "WIDER_AUDIENCE",
+        `Albumet "${a.title}" är bara för de medverkande i dess spex. Medverkande i ett annat spex skulle också se det.`
+      );
+    }
 
     Object.assign(a, albumInput(input, a), { lastModifiedAt: new Date().toISOString() });
     audit(persona, "UPDATE", "ALBUM", a.id, `Ändrade albumet ${a.title}`);
     return { albumUpdate: { id } };
   },
-  AlbumSetVisibility: (persona, { id, visibility, items }) => {
+  AlbumSetVisibility: (persona, { id, visibility, items, widerAudience }) => {
     requireEditor(persona);
 
     const a = albumById(id);
@@ -1014,7 +1048,21 @@ const resolvers = {
     if (visibility === "PARTICIPANTS" && a.spexIds.length === 0) {
       throw new GraphQLError("BAD_REQUEST", "Bara ett album om ett spex kan visas för de medverkande. Välj ett spex först.");
     }
-    a.visibility = visibility;
+
+    const party = forParticipants(a);
+
+    if (party && RANK[visibility] > RANK.PARTICIPANTS && !widerAudience) {
+      throw new GraphQLError("WIDER_AUDIENCE", `Bilderna och filmerna i "${a.title}" är bara för de medverkande i spexet.`);
+    }
+    Object.assign(a, { visibility, participantsOnly: party && visibility === "UNPUBLISHED" });
+    if (party && visibility === "MEMBERS") {
+      // No visitor has seen those marked public
+      state.items
+        .filter((i) => i.albumId === id && i.visibility === "PUBLIC")
+        .forEach((i) => {
+          i.visibility = "MEMBERS";
+        });
+    }
     if (visibility !== "UNPUBLISHED") {
       // Publishing accepts a member's suggestion
       a.suggestedBy = null;

@@ -152,6 +152,7 @@ export default async function ManageAlbumPage({
             coverId={album.cover?.id}
             spexflixUrl={spexflixUrl}
             openItem={openItem}
+            albumVisibility={album.participantsOnly ? "PARTICIPANTS" : album.visibility}
             maxBytes={data.limits.maxUploadBytes}
           />
           <Pager
@@ -164,6 +165,7 @@ export default async function ManageAlbumPage({
         <VisibilityControl
           albumId={album.id}
           visibility={album.visibility}
+          participantsOnly={album.participantsOnly}
           counts={album.visibilityCounts}
           hasSpex={album.spex.length > 0}
         />
