@@ -486,7 +486,7 @@
     "items": "{count, plural, =0 {no unpublished items} one {# unpublished photo or video} other {# unpublished photos and videos}}",
     "held": "{count} waiting for review",
     "publishSelected": "Publish selected ({count})",
-    "publishAll": "Publish all ({count})",
+    "publishAll": "Publish all unpublished ({count})",
     "confirmSelected": "Publish {count, plural, one {# album} other {# albums}} {visibility, select, PUBLIC {publicly} other {for members}}?",
     "confirmAll": "Publish all {count, plural, one {# unpublished album} other {# unpublished albums}} {visibility, select, PUBLIC {publicly} other {for members}}?",
     "confirmMembers": "The albums become visible to everyone with access to Spexgram, with {count, plural, =0 {no unpublished photos or videos} one {# unpublished photo or video} other {# unpublished photos and videos}}.",
@@ -700,7 +700,7 @@
   },
   "AdminSettings": {
     "title": "Settings",
-    "startPage": "The start page",
+    "startPage": "The home page",
     "welcomeSv": "Text for members, in Swedish",
     "welcomeEn": "Text for members, in English",
     "publicWelcomeSv": "Text for visitors, in Swedish",

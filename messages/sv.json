@@ -486,7 +486,7 @@
     "items": "{count, plural, =0 {inga opublicerade bilder} one {# opublicerad bild eller film} other {# opublicerade bilder och filmer}}",
     "held": "{count} väntar på granskning",
     "publishSelected": "Publicera markerade ({count})",
-    "publishAll": "Publicera alla ({count})",
+    "publishAll": "Publicera alla opublicerade ({count})",
     "confirmSelected": "Publicera {count} album {visibility, select, PUBLIC {publikt} other {för medlemmar}}?",
     "confirmAll": "Publicera alla {count, plural, one {# opublicerat album} other {# opublicerade album}} {visibility, select, PUBLIC {publikt} other {för medlemmar}}?",
     "confirmMembers": "Albumen blir synliga för alla med åtkomst till Spexgram, med {count, plural, =0 {inga opublicerade bilder eller filmer} one {# opublicerad bild eller film} other {# opublicerade bilder och filmer}}.",
