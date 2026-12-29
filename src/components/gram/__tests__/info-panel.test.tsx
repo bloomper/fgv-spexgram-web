@@ -46,6 +46,10 @@ describe("InfoPanel", () => {
       "/albums/a1",
       "/spex/s1",
     ]);
+    // Links are told from the text by their colour, never underlined
+    screen
+      .getAllByRole("link", { name: "Nobel 1975" })
+      .forEach((link) => expect(link.className).not.toContain("underline"));
     expect(screen.getByRole("link", { name: "place" })).toHaveAttribute("href", expect.stringContaining("mlat=57.689"));
     expect(screen.queryByText("Erik")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "closeInfo" }));

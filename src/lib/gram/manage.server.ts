@@ -22,6 +22,7 @@ const ManageAlbumQuery = graphql(`
             ...AlbumCardFields
             description
             suggested
+            participantsOnly
             trashedAt
             createdAt
             lastModifiedAt
@@ -108,8 +109,8 @@ const AlbumsToPublishQuery = graphql(`
 `);
 
 const AlbumsMergeMutation = graphql(`
-    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!) {
-        albumsMerge(targetId: $targetId, sourceIds: $sourceIds) { album { id } moved trashed }
+    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!, $widerAudience: Boolean) {
+        albumsMerge(targetId: $targetId, sourceIds: $sourceIds, widerAudience: $widerAudience) { album { id } moved trashed }
     }
 `);
 
@@ -119,15 +120,23 @@ const AlbumSplitMutation = graphql(`
     }
 `);
 
+const AlbumFromItemsMutation = graphql(`
+    mutation AlbumFromItems($title: String!, $dateFrom: String, $itemIds: [ID!]!) {
+        albumFromItems(title: $title, dateFrom: $dateFrom, itemIds: $itemIds) { id }
+    }
+`);
+
 const AlbumCreateMutation = graphql(`
     mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }
 `);
 const AlbumUpdateMutation = graphql(`
-    mutation AlbumUpdate($id: ID!, $input: AlbumInput!) { albumUpdate(id: $id, input: $input) { id } }
+    mutation AlbumUpdate($id: ID!, $input: AlbumInput!, $widerAudience: Boolean) {
+        albumUpdate(id: $id, input: $input, widerAudience: $widerAudience) { id }
+    }
 `);
 const AlbumSetVisibilityMutation = graphql(`
-    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {
-        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }
+    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean, $widerAudience: Boolean) {
+        albumSetVisibility(id: $id, visibility: $visibility, items: $items, widerAudience: $widerAudience) { album { id visibility } skipped }
     }
 `);
 const AlbumsPublishMutation = graphql(`
@@ -166,11 +175,17 @@ const ItemEditPhotoMutation = graphql(`
     mutation ItemEditPhoto($id: ID!, $edit: PhotoEditInput!) { itemEditPhoto(id: $id, edit: $edit) { id editPending } }
 `);
 
+const ItemReplaceFileMutation = graphql(`
+    mutation ItemReplaceFile($id: ID!, $uploadId: String!) { itemReplaceFile(id: $id, uploadId: $uploadId) { id status } }
+`);
+
 const ItemUpdateMutation = graphql(`
     mutation ItemUpdate($id: ID!, $input: ItemInput!) { itemUpdate(id: $id, input: $input) { id } }
 `);
 const ItemsUpdateMutation = graphql(`
-    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!) { itemsUpdate(ids: $ids, input: $input) { items { id } skipped } }
+    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!, $widerAudience: Boolean) {
+        itemsUpdate(ids: $ids, input: $input, widerAudience: $widerAudience) { items { id } skipped }
+    }
 `);
 const ItemsTrashMutation = graphql(`
     mutation ItemsTrash($ids: [ID!]!) { itemsTrash(ids: $ids) { id } }
@@ -224,16 +239,20 @@ export const getAlbumsOfSpex = async (spexId: string) =>
 export const searchMergeCandidates = async (albumId: string, q: string) =>
   mergeable(albumId, (await runQuery(MergeSearchQuery, { q }))?.search.albums ?? []);
 
-export const albumsMerge = (targetId: string, sourceIds: string[]) =>
-  runMutation(AlbumsMergeMutation, { targetId, sourceIds });
+export const albumsMerge = (targetId: string, sourceIds: string[], widerAudience: boolean) =>
+  runMutation(AlbumsMergeMutation, { targetId, sourceIds, widerAudience });
 export const albumSplit = (id: string, itemIds: string[], title: string, kindId: string | null) =>
   runMutation(AlbumSplitMutation, { id, itemIds, title, kindId });
 
 export const albumCreate = async (input: AlbumInput) =>
   (await runMutation(AlbumCreateMutation, { input }))?.albumCreate;
-export const albumUpdate = (id: string, input: AlbumInput) => runMutation(AlbumUpdateMutation, { id, input });
-export const albumSetVisibility = async (id: string, visibility: Visibility, items: boolean) =>
-  (await runMutation(AlbumSetVisibilityMutation, { id, visibility, items }))?.albumSetVisibility.skipped ?? 0;
+/** Moves the items into a new album; for participants, of items of albums that are. */
+export const albumFromItems = async (title: string, dateFrom: string | null, itemIds: string[]) =>
+  (await runMutation(AlbumFromItemsMutation, { title, dateFrom, itemIds }))?.albumFromItems;
+export const albumUpdate = (id: string, input: AlbumInput, widerAudience: boolean) =>
+  runMutation(AlbumUpdateMutation, { id, input, widerAudience });
+export const albumSetVisibility = async (id: string, visibility: Visibility, items: boolean, widerAudience: boolean) =>
+  (await runMutation(AlbumSetVisibilityMutation, { id, visibility, items, widerAudience }))?.albumSetVisibility.skipped ?? 0;
 /** Publishes the albums given, or every one waiting when ids is null, with their unpublished items. */
 export const albumsPublish = async (ids: string[] | null, visibility: Visibility) =>
   (await runMutation(AlbumsPublishMutation, { ids, visibility }))?.albumsPublish ?? { albums: 0, items: 0 };
@@ -247,8 +266,10 @@ export const itemUpdate = (id: string, input: ItemInput) => runMutation(ItemUpda
 /** A photo's edits and its preview without them, for editing it again. */
 export const getItemPhotoEdit = async (id: string) => (await runQuery(ItemPhotoEditQuery, { id }))?.itemPhotoEdit ?? null;
 export const itemEditPhoto = (id: string, edit: PhotoEditInput) => runMutation(ItemEditPhotoMutation, { id, edit });
-export const itemsUpdate = async (ids: string[], input: ItemsInput) =>
-  (await runMutation(ItemsUpdateMutation, { ids, input }))?.itemsUpdate.skipped ?? 0;
+/** Replaces the item's file with a finished upload; the old file is deleted and the item processed again. */
+export const itemReplaceFile = (id: string, uploadId: string) => runMutation(ItemReplaceFileMutation, { id, uploadId });
+export const itemsUpdate = async (ids: string[], input: ItemsInput, widerAudience = false) =>
+  (await runMutation(ItemsUpdateMutation, { ids, input, widerAudience }))?.itemsUpdate.skipped ?? 0;
 export const itemsTrash = (ids: string[]) => runMutation(ItemsTrashMutation, { ids });
 export const itemsRestore = (ids: string[]) => runMutation(ItemsRestoreMutation, { ids });
 export const itemsDelete = (ids: string[]) => runMutation(ItemsDeleteMutation, { ids });

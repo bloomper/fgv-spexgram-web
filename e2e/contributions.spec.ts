@@ -65,6 +65,41 @@ test.describe("Contributions", () => {
     expect((await mock.state()).suggestions.at(-1)).toMatchObject({ title: "Kräftskivan 1975", status: "OPEN" });
   });
 
+  test("rejecting a suggested album puts it in the trash with what is in it", async ({ page, loginAs, mock }) => {
+    await loginAs("viewer");
+    await page.goto("/suggestions");
+    await page.getByLabel("Titel").fill("Kräftskivan 1975");
+    await page.getByRole("button", { name: "Föreslå" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /Kräftskivan 1975/ })).toBeVisible();
+
+    await loginAs("editor");
+    await page.goto("/manage/contributions");
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "Kräftskivan 1975" })
+      .getByRole("button", { name: "Avvisa" })
+      .click();
+
+    const question = page.getByRole("alertdialog", { name: "Avvisa förslaget?" });
+
+    await expect(question).toContainText("Albumet läggs i papperskorgen");
+    await question.getByRole("button", { name: "Avbryt" }).click();
+    await expect(question).toBeHidden();
+    expect((await mock.state()).suggestions.at(-1)?.status).toBe("OPEN");
+
+    // The message is optional
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "Kräftskivan 1975" })
+      .getByRole("button", { name: "Avvisa" })
+      .click();
+    await question.getByRole("button", { name: "Avvisa" }).click();
+    await expect(page.getByText("Förslaget är avvisat")).toBeVisible();
+
+    expect((await mock.state()).albums.find((album) => album.title === "Kräftskivan 1975")?.trashedAt).toBeTruthy();
+    expect((await mock.state()).suggestions.at(-1)?.status).toBe("REJECTED");
+  });
+
   test("an editor handles a visitor's report", async ({ page, loginAs, mock }) => {
     await loginAs("editor");
     await page.goto("/manage/reports");

@@ -156,12 +156,13 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   then to `addUploadsAction`: `itemsAdd` for editors on `/manage/albums/[id]`, `contributionsAdd` for members on
   `/albums/[id]/contribute`. The result per file is CREATED, DUPLICATE (with a link to the existing item and the album's title when
   the uploader may see them, else only "already in the archive") or REJECTED (Immich's message). Files over `limits.maxUploadBytes` are refused before they are sent;
-  `SpexflixHint` points long videos to Spexflix. Only the album's own page is refreshed when an upload lands, and
+  `SpexflixHint` points long videos to Spexflix. With mode `replace` a file replaces an item's (`replaceFileAction`), from
+  the item's editor; the item is `PROCESSING` again until Immich has made its thumbnails. Only the album's own page is refreshed when an upload lands, and
   `Gallery` merges the new render into what it shows (`mergeShown`): items keep their addresses while they last and the
   viewer stays on its item, so a video playing there goes on.
 - **Editing** (`/manage/albums/[id]`, 200 items a page with `?page=`; `?item=` opens an item, also one on another page):
   drop zone, `ItemsManager` (check boxes; caption, photographer, visibility, move,
-  trash for the selection; an item's fields, position and _make cover_ in `ItemEditor`, and for a photo _Vrid och
+  trash for the selection; an item's fields, position, _make cover_ and _Ersätt filen_ in `ItemEditor`, and for a photo _Vrid och
   beskär_: `PhotoEditor`, `src/components/manage/photo-editor.client.tsx`), `VisibilityControl` (the
   confirmation says how many items visitors will see: `publicAfter()`; _Medverkande_ (`PARTICIPANTS`, albums about a
   spex only: `ALBUM_VISIBILITIES`, while items use `VISIBILITIES`) shows the album only to members the server finds
@@ -170,6 +171,15 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   the section above the trash) merges other albums into it (`MergeAlbums`): those about the same spex are suggested,
   any other is found through `search` (the server merges albums of any spex); suggestions and trashed albums are not
   offered.
+- **A wider audience**: only an album says that its items are for participants, so the server refuses (`WIDER_AUDIENCE`)
+  to move or merge them into an album more people see, to publish the album for more people and to add a spex to it.
+  `useWiderAudience()` asks the editor in the server's words and sends the change again with `widerAudience`; every
+  move, merge and `AlbumForm` goes through it, while `VisibilityControl` says it in its own confirmation. An unpublished
+  album that was for participants, or got their photos, is `participantsOnly`: the same applies to it, and _Publish_
+  does not list it. A new album of a selection (`albumFromItems`) is for participants when some of the photos were.
+- **Who sees what is made public** is always told truly: items marked public show to visitors also in an album for
+  members (`confirmStillPublic`), not in an unpublished one or one for participants (`publicNow()`); leaving participants
+  for members, they become members' items.
 - **Photo edits** (`PhotoEditor`): turn a quarter left or right, mirror, and a crop frame (free, square, 4:3, 3:2,
   16:9, landscape or portrait as the photo is shown) dragged, resized by its handles or moved with the arrow keys
   (Shift resizes). It shows `itemPhotoEdit`'s `sourceUrl`, the preview without edits, turned and mirrored with CSS
@@ -178,8 +188,9 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   and the original as uploaded and makes the thumbnails in a while: the item says `editPending` meanwhile and then gets
   new addresses (`<asset>.<revision>`), which `mergeShown` takes over those already shown (`sameFile`). Originals and
   zips stay as uploaded; videos are not edited.
-- **Review** (`/manage/contributions`): contributions per album (accept, accept and edit, reject with a message), with
-  the photographer (the contributor's name by default) shown and editable, and album suggestions.
+- **Review** (`/manage/contributions`): contributions per album (accept, accept and edit, reject with an optional message, `useRejection`), with
+  the photographer (the contributor's name by default) shown and editable, and album suggestions (rejecting one puts
+  its album in the trash; publishing its album in another way accepts it).
 - **Open reports win over bulk changes**: `albumSetVisibility` and `itemsUpdate` leave items an open _I am in it_
   report hides as they are and answer how many they `skipped`; the editor is told in a toast. **Reports** (`/manage/reports`): remove, corrected or keep, with a message to the reporter.
   **Unsorted** (`/manage/unsorted`): grouped by day; move the selection to an album or a new one
@@ -215,7 +226,7 @@ Custom events go through `track()` (`@bloomper/fgv-web-ui/shell/track`); event d
 Events: `item-download` (`original`), `item-report` (`reason`, `visitor`), `item-upload` and `contribution-upload`
 (`outcome`), `contribution-withdraw`, `contribution-review` (`accepted`, `count`), `album-suggest`, `album-create`
 (`spex`), `album-visibility` (`visibility`, `items`), `albums-publish`
-(`visibility`, `count`, `items`), `item-edit` (`rotated`, `mirrored`, `cropped`), `items-caption`, `items-credit`,
+(`visibility`, `count`, `items`), `item-edit` (`rotated`, `mirrored`, `cropped`), `item-replace`, `items-caption`, `items-credit`,
 `items-visibility`, `items-move`, `items-trash` (`count`), `unsorted-sort` (`count`, `created`), `language-change` and `theme-change`.
 
 ## Application switcher

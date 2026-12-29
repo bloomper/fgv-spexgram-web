@@ -56,7 +56,7 @@ type Documents = {
     "\n    mutation ContributionWithdraw($itemId: ID!) { contributionWithdraw(itemId: $itemId) }\n": typeof types.ContributionWithdrawDocument,
     "\n    mutation AlbumSuggest($input: AlbumSuggestionInput!) {\n        albumSuggest(input: $input) { id album { id } }\n    }\n": typeof types.AlbumSuggestDocument,
     "\n    query ManageAlbums($filter: AlbumFilter, $page: Int, $size: Int) {\n        albums(filter: $filter, page: $page, size: $size) {\n            albums { ...AlbumCardFields suggested lastModifiedAt createdAt }\n            totalCount\n            page\n            size\n        }\n    }\n": typeof types.ManageAlbumsDocument,
-    "\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n": typeof types.ManageAlbumDocument,
+    "\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            participantsOnly\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n": typeof types.ManageAlbumDocument,
     "\n    query MergeCandidates($filter: AlbumFilter) {\n        albums(filter: $filter, page: 0, size: 100) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n": typeof types.MergeCandidatesDocument,
     "\n    query MergeSearch($q: String!) {\n        search(q: $q, limit: 50) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n": typeof types.MergeSearchDocument,
     "\n    query AlbumKinds { albumKinds { id nameSv nameEn isDefault position albumCount } }\n": typeof types.AlbumKindsDocument,
@@ -67,11 +67,12 @@ type Documents = {
     "\n    query Unsorted { unsorted { date items { ...ItemFields } } }\n": typeof types.UnsortedDocument,
     "\n    query Trash {\n        trash {\n            albums { id title dateFrom trashedAt itemCount }\n            items { ...ItemFields trashedAt }\n        }\n    }\n": typeof types.TrashDocument,
     "\n    query AlbumsToPublish {\n        albumsToPublish {\n            album { id title dateFrom dateTo kind { id nameSv nameEn } visibilityCounts { visibility count } }\n            items\n            held\n        }\n    }\n": typeof types.AlbumsToPublishDocument,
-    "\n    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!) {\n        albumsMerge(targetId: $targetId, sourceIds: $sourceIds) { album { id } moved trashed }\n    }\n": typeof types.AlbumsMergeDocument,
+    "\n    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!, $widerAudience: Boolean) {\n        albumsMerge(targetId: $targetId, sourceIds: $sourceIds, widerAudience: $widerAudience) { album { id } moved trashed }\n    }\n": typeof types.AlbumsMergeDocument,
     "\n    mutation AlbumSplit($id: ID!, $itemIds: [ID!]!, $title: String!, $kindId: ID) {\n        albumSplit(id: $id, itemIds: $itemIds, title: $title, kindId: $kindId) { id }\n    }\n": typeof types.AlbumSplitDocument,
+    "\n    mutation AlbumFromItems($title: String!, $dateFrom: String, $itemIds: [ID!]!) {\n        albumFromItems(title: $title, dateFrom: $dateFrom, itemIds: $itemIds) { id }\n    }\n": typeof types.AlbumFromItemsDocument,
     "\n    mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }\n": typeof types.AlbumCreateDocument,
-    "\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!) { albumUpdate(id: $id, input: $input) { id } }\n": typeof types.AlbumUpdateDocument,
-    "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }\n    }\n": typeof types.AlbumSetVisibilityDocument,
+    "\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!, $widerAudience: Boolean) {\n        albumUpdate(id: $id, input: $input, widerAudience: $widerAudience) { id }\n    }\n": typeof types.AlbumUpdateDocument,
+    "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean, $widerAudience: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items, widerAudience: $widerAudience) { album { id visibility } skipped }\n    }\n": typeof types.AlbumSetVisibilityDocument,
     "\n    mutation AlbumsPublish($ids: [ID!], $visibility: Visibility) {\n        albumsPublish(ids: $ids, visibility: $visibility) { albums items }\n    }\n": typeof types.AlbumsPublishDocument,
     "\n    mutation AlbumSetCover($id: ID!, $itemId: ID) { albumSetCover(id: $id, itemId: $itemId) { id } }\n": typeof types.AlbumSetCoverDocument,
     "\n    mutation AlbumTrash($id: ID!) { albumTrash(id: $id) { id } }\n": typeof types.AlbumTrashDocument,
@@ -80,8 +81,9 @@ type Documents = {
     "\n    mutation ItemsAdd($albumId: ID!, $uploadIds: [String!]!) {\n        itemsAdd(albumId: $albumId, uploadIds: $uploadIds) {\n            uploadId fileName outcome message existingAlbumTitle\n            item { id }\n            existingItem { id album { id title } }\n        }\n    }\n": typeof types.ItemsAddDocument,
     "\n    query ItemPhotoEdit($id: ID!) {\n        itemPhotoEdit(id: $id) { rotation mirrored crop { x y width height } sourceUrl sourceWidth sourceHeight }\n    }\n": typeof types.ItemPhotoEditDocument,
     "\n    mutation ItemEditPhoto($id: ID!, $edit: PhotoEditInput!) { itemEditPhoto(id: $id, edit: $edit) { id editPending } }\n": typeof types.ItemEditPhotoDocument,
+    "\n    mutation ItemReplaceFile($id: ID!, $uploadId: String!) { itemReplaceFile(id: $id, uploadId: $uploadId) { id status } }\n": typeof types.ItemReplaceFileDocument,
     "\n    mutation ItemUpdate($id: ID!, $input: ItemInput!) { itemUpdate(id: $id, input: $input) { id } }\n": typeof types.ItemUpdateDocument,
-    "\n    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!) { itemsUpdate(ids: $ids, input: $input) { items { id } skipped } }\n": typeof types.ItemsUpdateDocument,
+    "\n    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!, $widerAudience: Boolean) {\n        itemsUpdate(ids: $ids, input: $input, widerAudience: $widerAudience) { items { id } skipped }\n    }\n": typeof types.ItemsUpdateDocument,
     "\n    mutation ItemsTrash($ids: [ID!]!) { itemsTrash(ids: $ids) { id } }\n": typeof types.ItemsTrashDocument,
     "\n    mutation ItemsRestore($ids: [ID!]!) { itemsRestore(ids: $ids) { id } }\n": typeof types.ItemsRestoreDocument,
     "\n    mutation ItemsDelete($ids: [ID!]!) { itemsDelete(ids: $ids) }\n": typeof types.ItemsDeleteDocument,
@@ -133,7 +135,7 @@ const documents: Documents = {
     "\n    mutation ContributionWithdraw($itemId: ID!) { contributionWithdraw(itemId: $itemId) }\n": types.ContributionWithdrawDocument,
     "\n    mutation AlbumSuggest($input: AlbumSuggestionInput!) {\n        albumSuggest(input: $input) { id album { id } }\n    }\n": types.AlbumSuggestDocument,
     "\n    query ManageAlbums($filter: AlbumFilter, $page: Int, $size: Int) {\n        albums(filter: $filter, page: $page, size: $size) {\n            albums { ...AlbumCardFields suggested lastModifiedAt createdAt }\n            totalCount\n            page\n            size\n        }\n    }\n": types.ManageAlbumsDocument,
-    "\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n": types.ManageAlbumDocument,
+    "\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            participantsOnly\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n": types.ManageAlbumDocument,
     "\n    query MergeCandidates($filter: AlbumFilter) {\n        albums(filter: $filter, page: 0, size: 100) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n": types.MergeCandidatesDocument,
     "\n    query MergeSearch($q: String!) {\n        search(q: $q, limit: 50) {\n            albums { id title dateFrom dateTo place visibility itemCount suggested trashedAt kind { id nameSv nameEn } }\n        }\n    }\n": types.MergeSearchDocument,
     "\n    query AlbumKinds { albumKinds { id nameSv nameEn isDefault position albumCount } }\n": types.AlbumKindsDocument,
@@ -144,11 +146,12 @@ const documents: Documents = {
     "\n    query Unsorted { unsorted { date items { ...ItemFields } } }\n": types.UnsortedDocument,
     "\n    query Trash {\n        trash {\n            albums { id title dateFrom trashedAt itemCount }\n            items { ...ItemFields trashedAt }\n        }\n    }\n": types.TrashDocument,
     "\n    query AlbumsToPublish {\n        albumsToPublish {\n            album { id title dateFrom dateTo kind { id nameSv nameEn } visibilityCounts { visibility count } }\n            items\n            held\n        }\n    }\n": types.AlbumsToPublishDocument,
-    "\n    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!) {\n        albumsMerge(targetId: $targetId, sourceIds: $sourceIds) { album { id } moved trashed }\n    }\n": types.AlbumsMergeDocument,
+    "\n    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!, $widerAudience: Boolean) {\n        albumsMerge(targetId: $targetId, sourceIds: $sourceIds, widerAudience: $widerAudience) { album { id } moved trashed }\n    }\n": types.AlbumsMergeDocument,
     "\n    mutation AlbumSplit($id: ID!, $itemIds: [ID!]!, $title: String!, $kindId: ID) {\n        albumSplit(id: $id, itemIds: $itemIds, title: $title, kindId: $kindId) { id }\n    }\n": types.AlbumSplitDocument,
+    "\n    mutation AlbumFromItems($title: String!, $dateFrom: String, $itemIds: [ID!]!) {\n        albumFromItems(title: $title, dateFrom: $dateFrom, itemIds: $itemIds) { id }\n    }\n": types.AlbumFromItemsDocument,
     "\n    mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }\n": types.AlbumCreateDocument,
-    "\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!) { albumUpdate(id: $id, input: $input) { id } }\n": types.AlbumUpdateDocument,
-    "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }\n    }\n": types.AlbumSetVisibilityDocument,
+    "\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!, $widerAudience: Boolean) {\n        albumUpdate(id: $id, input: $input, widerAudience: $widerAudience) { id }\n    }\n": types.AlbumUpdateDocument,
+    "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean, $widerAudience: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items, widerAudience: $widerAudience) { album { id visibility } skipped }\n    }\n": types.AlbumSetVisibilityDocument,
     "\n    mutation AlbumsPublish($ids: [ID!], $visibility: Visibility) {\n        albumsPublish(ids: $ids, visibility: $visibility) { albums items }\n    }\n": types.AlbumsPublishDocument,
     "\n    mutation AlbumSetCover($id: ID!, $itemId: ID) { albumSetCover(id: $id, itemId: $itemId) { id } }\n": types.AlbumSetCoverDocument,
     "\n    mutation AlbumTrash($id: ID!) { albumTrash(id: $id) { id } }\n": types.AlbumTrashDocument,
@@ -157,8 +160,9 @@ const documents: Documents = {
     "\n    mutation ItemsAdd($albumId: ID!, $uploadIds: [String!]!) {\n        itemsAdd(albumId: $albumId, uploadIds: $uploadIds) {\n            uploadId fileName outcome message existingAlbumTitle\n            item { id }\n            existingItem { id album { id title } }\n        }\n    }\n": types.ItemsAddDocument,
     "\n    query ItemPhotoEdit($id: ID!) {\n        itemPhotoEdit(id: $id) { rotation mirrored crop { x y width height } sourceUrl sourceWidth sourceHeight }\n    }\n": types.ItemPhotoEditDocument,
     "\n    mutation ItemEditPhoto($id: ID!, $edit: PhotoEditInput!) { itemEditPhoto(id: $id, edit: $edit) { id editPending } }\n": types.ItemEditPhotoDocument,
+    "\n    mutation ItemReplaceFile($id: ID!, $uploadId: String!) { itemReplaceFile(id: $id, uploadId: $uploadId) { id status } }\n": types.ItemReplaceFileDocument,
     "\n    mutation ItemUpdate($id: ID!, $input: ItemInput!) { itemUpdate(id: $id, input: $input) { id } }\n": types.ItemUpdateDocument,
-    "\n    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!) { itemsUpdate(ids: $ids, input: $input) { items { id } skipped } }\n": types.ItemsUpdateDocument,
+    "\n    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!, $widerAudience: Boolean) {\n        itemsUpdate(ids: $ids, input: $input, widerAudience: $widerAudience) { items { id } skipped }\n    }\n": types.ItemsUpdateDocument,
     "\n    mutation ItemsTrash($ids: [ID!]!) { itemsTrash(ids: $ids) { id } }\n": types.ItemsTrashDocument,
     "\n    mutation ItemsRestore($ids: [ID!]!) { itemsRestore(ids: $ids) { id } }\n": types.ItemsRestoreDocument,
     "\n    mutation ItemsDelete($ids: [ID!]!) { itemsDelete(ids: $ids) }\n": types.ItemsDeleteDocument,
@@ -353,7 +357,7 @@ export function graphql(source: "\n    query ManageAlbums($filter: AlbumFilter, 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n"): (typeof documents)["\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n"];
+export function graphql(source: "\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            participantsOnly\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n"): (typeof documents)["\n    query ManageAlbum($id: ID!, $page: Int, $size: Int) {\n        album(id: $id) {\n            ...AlbumCardFields\n            description\n            suggested\n            participantsOnly\n            trashedAt\n            createdAt\n            lastModifiedAt\n            visibilityCounts { visibility count }\n            items(page: $page, size: $size) { items { ...ItemFields fileSize trashedAt editPending } totalCount page size }\n        }\n        albumKinds { id nameSv nameEn isDefault }\n        limits { maxUploadBytes maxVideoMinutes }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -397,7 +401,7 @@ export function graphql(source: "\n    query AlbumsToPublish {\n        albumsTo
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!) {\n        albumsMerge(targetId: $targetId, sourceIds: $sourceIds) { album { id } moved trashed }\n    }\n"): (typeof documents)["\n    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!) {\n        albumsMerge(targetId: $targetId, sourceIds: $sourceIds) { album { id } moved trashed }\n    }\n"];
+export function graphql(source: "\n    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!, $widerAudience: Boolean) {\n        albumsMerge(targetId: $targetId, sourceIds: $sourceIds, widerAudience: $widerAudience) { album { id } moved trashed }\n    }\n"): (typeof documents)["\n    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!, $widerAudience: Boolean) {\n        albumsMerge(targetId: $targetId, sourceIds: $sourceIds, widerAudience: $widerAudience) { album { id } moved trashed }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -405,15 +409,19 @@ export function graphql(source: "\n    mutation AlbumSplit($id: ID!, $itemIds: [
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n    mutation AlbumFromItems($title: String!, $dateFrom: String, $itemIds: [ID!]!) {\n        albumFromItems(title: $title, dateFrom: $dateFrom, itemIds: $itemIds) { id }\n    }\n"): (typeof documents)["\n    mutation AlbumFromItems($title: String!, $dateFrom: String, $itemIds: [ID!]!) {\n        albumFromItems(title: $title, dateFrom: $dateFrom, itemIds: $itemIds) { id }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n    mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }\n"): (typeof documents)["\n    mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!) { albumUpdate(id: $id, input: $input) { id } }\n"): (typeof documents)["\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!) { albumUpdate(id: $id, input: $input) { id } }\n"];
+export function graphql(source: "\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!, $widerAudience: Boolean) {\n        albumUpdate(id: $id, input: $input, widerAudience: $widerAudience) { id }\n    }\n"): (typeof documents)["\n    mutation AlbumUpdate($id: ID!, $input: AlbumInput!, $widerAudience: Boolean) {\n        albumUpdate(id: $id, input: $input, widerAudience: $widerAudience) { id }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }\n    }\n"): (typeof documents)["\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items) { album { id visibility } skipped }\n    }\n"];
+export function graphql(source: "\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean, $widerAudience: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items, widerAudience: $widerAudience) { album { id visibility } skipped }\n    }\n"): (typeof documents)["\n    mutation AlbumSetVisibility($id: ID!, $visibility: Visibility!, $items: Boolean, $widerAudience: Boolean) {\n        albumSetVisibility(id: $id, visibility: $visibility, items: $items, widerAudience: $widerAudience) { album { id visibility } skipped }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -449,11 +457,15 @@ export function graphql(source: "\n    mutation ItemEditPhoto($id: ID!, $edit: P
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n    mutation ItemReplaceFile($id: ID!, $uploadId: String!) { itemReplaceFile(id: $id, uploadId: $uploadId) { id status } }\n"): (typeof documents)["\n    mutation ItemReplaceFile($id: ID!, $uploadId: String!) { itemReplaceFile(id: $id, uploadId: $uploadId) { id status } }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n    mutation ItemUpdate($id: ID!, $input: ItemInput!) { itemUpdate(id: $id, input: $input) { id } }\n"): (typeof documents)["\n    mutation ItemUpdate($id: ID!, $input: ItemInput!) { itemUpdate(id: $id, input: $input) { id } }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!) { itemsUpdate(ids: $ids, input: $input) { items { id } skipped } }\n"): (typeof documents)["\n    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!) { itemsUpdate(ids: $ids, input: $input) { items { id } skipped } }\n"];
+export function graphql(source: "\n    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!, $widerAudience: Boolean) {\n        itemsUpdate(ids: $ids, input: $input, widerAudience: $widerAudience) { items { id } skipped }\n    }\n"): (typeof documents)["\n    mutation ItemsUpdate($ids: [ID!]!, $input: ItemsInput!, $widerAudience: Boolean) {\n        itemsUpdate(ids: $ids, input: $input, widerAudience: $widerAudience) { items { id } skipped }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

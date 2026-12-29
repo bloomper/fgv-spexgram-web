@@ -15,17 +15,21 @@ import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Who sees the album: unpublished, those active in its spex, members or public, optionally setting every item to the
- * same (members, for an album for participants). Only an album about a spex can be for participants. Making it public
- * is confirmed with how many photos and videos visitors will see.
+ * same (members, for an album for participants). Only an album about a spex can be for participants. The change is
+ * confirmed with who will see it: how many photos and videos visitors will, also those marked public in an album for
+ * members, and that others than the participants will when it was only for them (also while unpublished,
+ * `participantsOnly`).
  */
 export function VisibilityControl({
   albumId,
   visibility,
+  participantsOnly = false,
   counts,
   hasSpex,
 }: {
   albumId: string;
   visibility: Visibility;
+  participantsOnly?: boolean;
   counts: { visibility: Visibility; count: number }[];
   hasSpex: boolean;
 }) {
@@ -39,27 +43,37 @@ export function VisibilityControl({
   const total = counts.reduce((sum, count) => sum + count.count, 0);
   const unchanged = chosen === visibility && !items;
 
+  const forParticipants = visibility === "PARTICIPANTS" || participantsOnly;
+  // Marked public, an item is shown to visitors also in an album for members; not when it leaves participants for members
+  const stillPublic = items || forParticipants ? 0 : publicAfter(counts, false);
+
   const apply = async () => {
+    const wider = forParticipants && (chosen === "MEMBERS" || chosen === "PUBLIC");
     const description =
       chosen === "PUBLIC"
         ? t("confirmPublic", { count: publicAfter(counts, items) })
         : chosen === "MEMBERS"
-          ? t("confirmMembers")
+          ? `${t("confirmMembers")}${stillPublic > 0 ? ` ${t("confirmStillPublic", { count: stillPublic })}` : ""}`
           : chosen === "PARTICIPANTS"
             ? t("confirmParticipants")
-            : t("confirmUnpublished");
+            : `${t("confirmUnpublished")}${forParticipants ? ` ${t("confirmStaysForParticipants")}` : ""}`;
+    const sentences = [
+      wider ? t("confirmWider") : null,
+      description,
+      items ? t("confirmItems", { count: total }) : null,
+    ].filter(Boolean);
     const confirmed = await dialogs.confirm({
       title: t("confirmTitle", { visibility: v(chosen) }),
-      description: items ? `${description} ${t("confirmItems", { count: total })}` : description,
+      description: sentences.join(" "),
       confirmLabel: t("apply"),
-      destructive: chosen === "PUBLIC",
+      destructive: chosen === "PUBLIC" || wider,
     });
 
     if (!confirmed) {
       return;
     }
     start(async () => {
-      const result = await setAlbumVisibilityAction(albumId, chosen, items);
+      const result = await setAlbumVisibilityAction(albumId, chosen, items, wider);
 
       if (result.ok) {
         track("album-visibility", { visibility: chosen, items });
@@ -127,6 +141,7 @@ export function VisibilityControl({
           public: counts.find((count) => count.visibility === "PUBLIC")?.count ?? 0,
         })}
       </p>
+      {participantsOnly && <p className="text-sm">{t("participantsOnly")}</p>}
       <Button
         onClick={apply}
         disabled={pending || unchanged}

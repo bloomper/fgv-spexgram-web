@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
     updateItemAction: vi.fn(),
     updateItemsAction: vi.fn(),
   },
+  enqueue: vi.fn(),
   dialogs: undefined as unknown as ReturnType<typeof makeDialogs>,
 }));
 
@@ -22,6 +23,10 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }
 vi.mock("sonner", () => ({ toast: mocks.toast }));
 vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: mocks.track }));
 vi.mock("@/app/(app)/manage/actions.server", () => mocks.actions);
+vi.mock("@/components/upload/uploads.client", () => ({
+  ACCEPTED_FILES: "image/*",
+  useUploads: () => ({ enqueue: mocks.enqueue }),
+}));
 vi.mock("@bloomper/fgv-web-ui/shell/dialogs", () => ({ useDialogs: () => mocks.dialogs }));
 
 const items = [
@@ -39,6 +44,8 @@ const manager = (props: Partial<Parameters<typeof ItemsManager>[0]> = {}) =>
       items={items}
       coverId="i2"
       spexflixUrl="https://spexflix"
+      albumVisibility="MEMBERS"
+      maxBytes={1000}
       {...props}
     />
   );
@@ -149,7 +156,7 @@ describe("ItemsManager", () => {
     mocks.dialogs.choose.mockResolvedValueOnce("a2");
     await userEvent.click(screen.getByRole("button", { name: "move" }));
     await waitFor(() =>
-      expect(mocks.actions.updateItemsAction).toHaveBeenCalledWith(["i1", "i2"], { albumId: "a2" }, ["a1"])
+      expect(mocks.actions.updateItemsAction).toHaveBeenCalledWith(["i1", "i2"], { albumId: "a2" }, ["a1"], false)
     );
     expect(mocks.dialogs.choose.mock.calls[0][0].items?.map((choice) => choice.id)).toEqual(["a2"]);
 
@@ -162,9 +169,68 @@ describe("ItemsManager", () => {
     await waitFor(() => expect(mocks.actions.trashItemsAction).toHaveBeenCalledWith(["i1", "i2"], true, ["a1"]));
   });
 
+  it("tells the truth about who sees items made public in an album that is not published for visitors", async () => {
+    manager({ albumVisibility: "PARTICIPANTS" });
+    await selectFirstTwo();
+    mocks.dialogs.choose.mockResolvedValueOnce("PUBLIC");
+    await userEvent.click(screen.getByRole("button", { name: "visibility" }));
+    await waitFor(() =>
+      expect(mocks.dialogs.confirm).toHaveBeenCalledWith(
+        expect.objectContaining({ description: "publicHeldParticipants" })
+      )
+    );
+  });
+
+  it("moves out of an album for participants to one more people see only when the editor confirms it", async () => {
+    const refused = { ok: false, code: "WIDER_AUDIENCE", message: "I Jubileum kan alla medlemmar se dem." };
+
+    manager();
+    mocks.actions.albumTitlesAction.mockResolvedValue({ ok: true, data: [{ id: "a2", title: "Jubileum", dateFrom: null }] });
+    mocks.dialogs.choose.mockResolvedValue("a2");
+    await selectFirstTwo();
+    mocks.actions.updateItemsAction.mockResolvedValueOnce(refused);
+    mocks.dialogs.confirm.mockResolvedValueOnce(false);
+    await userEvent.click(screen.getByRole("button", { name: "move" }));
+    await waitFor(() => expect(mocks.dialogs.confirm).toHaveBeenCalled());
+    expect(mocks.dialogs.confirm.mock.calls[0][0].description).toContain("I Jubileum kan alla medlemmar se dem.");
+    expect(mocks.actions.updateItemsAction).toHaveBeenCalledTimes(1);
+    expect(mocks.toast.error).not.toHaveBeenCalled();
+
+    mocks.actions.updateItemsAction.mockResolvedValueOnce(refused);
+    await userEvent.click(screen.getByRole("button", { name: "move" }));
+    await waitFor(() =>
+      expect(mocks.actions.updateItemsAction).toHaveBeenLastCalledWith(["i1", "i2"], { albumId: "a2" }, ["a1"], true)
+    );
+    await waitFor(() => expect(mocks.toast.success).toHaveBeenCalledWith("moved"));
+  });
+
+  it("replaces an item's file through the uploads once it is confirmed", async () => {
+    const file = new File(["x"], "ny.jpg", { type: "image/jpeg" });
+
+    manager({ openItem: items[0] });
+    mocks.dialogs.confirm.mockResolvedValueOnce(false);
+    await userEvent.upload(screen.getByTestId("replace-file"), file);
+    await waitFor(() => expect(mocks.dialogs.confirm).toHaveBeenCalled());
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+
+    await userEvent.upload(screen.getByTestId("replace-file"), file);
+    await waitFor(() =>
+      expect(mocks.enqueue).toHaveBeenCalledWith([file], {
+        albumId: "a1",
+        albumTitle: "Nobel 1975",
+        mode: "replace",
+        itemId: "i1",
+        maxBytes: 1000,
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "editTitle" })).not.toBeInTheDocument());
+  });
+
   it("edits one item's fields and position, and makes it the cover", async () => {
     manager({ openItem: items[0] });
     expect(screen.getByRole("heading", { name: "editTitle" })).toBeInTheDocument();
+    // The dialog moves the focus into itself a moment after it opens, which would take it from what is being typed
+    await waitFor(() => expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement));
 
     await userEvent.clear(screen.getByLabelText("caption"));
     await userEvent.type(screen.getByLabelText("caption"), "Ny text");

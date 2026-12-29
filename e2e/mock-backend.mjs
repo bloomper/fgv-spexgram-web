@@ -88,6 +88,7 @@ function album(n, title, extra = {}) {
     place: "Chalmers kårhus",
     description: null,
     visibility: "MEMBERS",
+    participantsOnly: false,
     coverItemId: null,
     suggestedBy: null,
     trashedAt: null,
@@ -529,6 +530,30 @@ function uploadResult(persona, uploadId, a, contribution) {
     existingItem: null,
     existingAlbumTitle: null,
   };
+}
+
+/** An album for participants, or an unpublished one that is for them once published. */
+const forParticipants = (a) => a.visibility === "PARTICIPANTS" || a.participantsOnly;
+
+/**
+ * Photos of an album for participants are shown to more people elsewhere only when the editor confirms it; an
+ * unpublished album that takes them is for participants too.
+ */
+function requireNarrower(from, to, confirmed) {
+  const party = from.find((a) => a && a.id !== to.id && forParticipants(a));
+  const wider =
+    RANK[to.visibility] > RANK.PARTICIPANTS ||
+    (RANK[to.visibility] <= RANK.PARTICIPANTS && party && !to.spexIds.every((id) => party.spexIds.includes(id)));
+
+  if (party && wider && !confirmed) {
+    throw new GraphQLError(
+      "WIDER_AUDIENCE",
+      `Bilderna och filmerna i "${party.title}" är bara för de medverkande i dess spex. I "${to.title}" kan alla medlemmar se dem.`
+    );
+  }
+  if (party && !confirmed && to.visibility === "UNPUBLISHED") {
+    to.participantsOnly = true;
+  }
 }
 
 function editableItems(persona, ids) {
@@ -980,16 +1005,40 @@ const resolvers = {
     audit(persona, "CREATE", "ALBUM", created.id, `Skapade albumet ${created.title}`);
     return { albumCreate: { id: created.id } };
   },
-  AlbumUpdate: (persona, { id, input }) => {
+  AlbumFromItems: (persona, { title, dateFrom, itemIds }) => {
+    const found = editableItems(persona, itemIds);
+    const parties = found.map((i) => albumById(i.albumId)).filter((a) => a && forParticipants(a));
+    const created = album(state.nextId++, title, {
+      dateFrom: dateFrom ?? null,
+      place: null,
+      visibility: parties.length ? "PARTICIPANTS" : "UNPUBLISHED",
+      spexIds: parties.length ? parties[0].spexIds : [],
+      createdAt: new Date().toISOString(),
+    });
+
+    state.albums.push(created);
+    found.forEach((i) => {
+      i.albumId = created.id;
+    });
+    return { albumFromItems: { id: created.id } };
+  },
+  AlbumUpdate: (persona, { id, input, widerAudience }) => {
     requireEditor(persona);
 
     const a = albumById(id);
+
+    if (forParticipants(a) && !widerAudience && (input.spexIds ?? []).some((spex) => !a.spexIds.includes(spex))) {
+      throw new GraphQLError(
+        "WIDER_AUDIENCE",
+        `Albumet "${a.title}" är bara för de medverkande i dess spex. Medverkande i ett annat spex skulle också se det.`
+      );
+    }
 
     Object.assign(a, albumInput(input, a), { lastModifiedAt: new Date().toISOString() });
     audit(persona, "UPDATE", "ALBUM", a.id, `Ändrade albumet ${a.title}`);
     return { albumUpdate: { id } };
   },
-  AlbumSetVisibility: (persona, { id, visibility, items }) => {
+  AlbumSetVisibility: (persona, { id, visibility, items, widerAudience }) => {
     requireEditor(persona);
 
     const a = albumById(id);
@@ -999,7 +1048,28 @@ const resolvers = {
     if (visibility === "PARTICIPANTS" && a.spexIds.length === 0) {
       throw new GraphQLError("BAD_REQUEST", "Bara ett album om ett spex kan visas för de medverkande. Välj ett spex först.");
     }
-    a.visibility = visibility;
+
+    const party = forParticipants(a);
+
+    if (party && RANK[visibility] > RANK.PARTICIPANTS && !widerAudience) {
+      throw new GraphQLError("WIDER_AUDIENCE", `Bilderna och filmerna i "${a.title}" är bara för de medverkande i spexet.`);
+    }
+    Object.assign(a, { visibility, participantsOnly: party && visibility === "UNPUBLISHED" });
+    if (party && visibility === "MEMBERS") {
+      // No visitor has seen those marked public
+      state.items
+        .filter((i) => i.albumId === id && i.visibility === "PUBLIC")
+        .forEach((i) => {
+          i.visibility = "MEMBERS";
+        });
+    }
+    if (visibility !== "UNPUBLISHED") {
+      // Publishing accepts a member's suggestion
+      a.suggestedBy = null;
+      state.suggestions
+        .filter((s) => s.albumId === id && s.status === "OPEN")
+        .forEach((s) => Object.assign(s, { status: "ACCEPTED", handledAt: new Date().toISOString() }));
+    }
     if (items) {
       state.items
         .filter((i) => i.albumId === id && !i.trashedAt && i.contributionStatus !== "WAITING")
@@ -1013,6 +1083,22 @@ const resolvers = {
     }
     audit(persona, "VISIBILITY", "ALBUM", id, `Gjorde albumet ${a.title} ${visibility}`);
     return { albumSetVisibility: { album: { id, visibility }, skipped } };
+  },
+  AlbumsMerge: (persona, { targetId, sourceIds, widerAudience }) => {
+    requireEditor(persona);
+
+    const target = albumById(targetId);
+    const sources = sourceIds.map(albumById);
+    const moved = state.items.filter((i) => sourceIds.includes(i.albumId));
+
+    requireNarrower(sources, target, widerAudience);
+    moved.forEach((i) => {
+      i.albumId = targetId;
+    });
+    sources.forEach((a) => {
+      a.trashedAt = new Date().toISOString();
+    });
+    return { albumsMerge: { album: { id: targetId }, moved: moved.length, trashed: sources.length } };
   },
   AlbumSetCover: (persona, { id, itemId }) => {
     requireEditor(persona);
@@ -1082,6 +1168,21 @@ const resolvers = {
     audit(persona, "EDIT", "ITEM", id, `${none ? "Ångrade redigeringen av" : "Vred, spegelvände eller beskar"} ${found.caption ?? found.originalFileName}`);
     return { itemEditPhoto: { id, editPending: true } };
   },
+  ItemReplaceFile: (persona, { id, uploadId }) => {
+    const [found] = editableItems(persona, [id]);
+    const upload = state.uploads.get(uploadId);
+
+    if (!upload || upload.offset < upload.length) {
+      throw new GraphQLError("BAD_REQUEST", "Uppladdningen är inte klar.");
+    }
+    state.uploads.delete(uploadId);
+    if (/\.txt$/i.test(upload.name)) {
+      throw new GraphQLError("BAD_REQUEST", "Filen togs inte emot: Filtypen stöds inte");
+    }
+    Object.assign(found, { status: "PROCESSING", failure: null, originalFileName: upload.name });
+    audit(persona, "UPLOAD", "ITEM", id, `Ersatte filen för ${found.caption ?? id} med ${upload.name}`);
+    return { itemReplaceFile: { id, status: found.status } };
+  },
   ItemUpdate: (persona, { id, input }) => {
     const [found] = editableItems(persona, [id]);
 
@@ -1095,8 +1196,17 @@ const resolvers = {
     audit(persona, "UPDATE", "ITEM", id, `Ändrade ${found.caption ?? found.originalFileName}`);
     return { itemUpdate: { id } };
   },
-  ItemsUpdate: (persona, { ids, input }) => {
+  ItemsUpdate: (persona, { ids, input, widerAudience }) => {
     const found = editableItems(persona, ids);
+
+    if (input.albumId) {
+      requireNarrower(
+        found.map((i) => albumById(i.albumId)),
+        albumById(input.albumId),
+        widerAudience
+      );
+    }
+
     let skipped = 0;
 
     for (const i of found) {
@@ -1158,9 +1268,11 @@ const resolvers = {
     });
     if (suggestion.albumId) {
       if (accept) {
-        albumById(suggestion.albumId).visibility = "MEMBERS";
+        Object.assign(albumById(suggestion.albumId), { visibility: "MEMBERS", suggestedBy: null });
       } else {
-        state.albums = state.albums.filter((a) => a.id !== suggestion.albumId);
+        // To the trash with what is in it; nothing is deleted
+        Object.assign(albumById(suggestion.albumId), { trashedAt: new Date().toISOString(), suggestedBy: null });
+        suggestion.albumId = null;
       }
     }
     return { albumSuggestionReview: { id, status: suggestion.status } };

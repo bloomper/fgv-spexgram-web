@@ -64,10 +64,12 @@ export function BulkPublish({ albums }: { albums: AlbumToPublish[] }) {
   const run = async (some: AlbumToPublish[], all: boolean) => {
     const items = some.reduce((sum, album) => sum + album.items, 0);
     const held = some.reduce((sum, album) => sum + album.held, 0);
+    const publicItems = some.reduce((sum, album) => sum + album.public, 0);
     const description = [
       target === "PUBLIC"
-        ? t("confirmPublic", { count: items + some.reduce((sum, album) => sum + album.public, 0) })
+        ? t("confirmPublic", { count: items + publicItems })
         : t("confirmMembers", { count: items }),
+      target === "MEMBERS" && publicItems > 0 ? t("confirmStillPublic", { count: publicItems }) : null,
       held > 0 ? t("confirmHeld", { count: held }) : null,
       t("confirmUndo"),
     ]

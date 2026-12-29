@@ -16,15 +16,19 @@ import {
 } from "@bloomper/fgv-web-ui/ui/dropdown-menu";
 import { uploadFile } from "@/components/upload/tus.client";
 import { addUploadsAction } from "@/app/(app)/actions.server";
+import { replaceFileAction } from "@/app/(app)/manage/actions.server";
 import type { UploadResultView } from "@/utils/gram";
 import { track } from "@bloomper/fgv-web-ui/shell/track";
 
-export type UploadMode = "items" | "contribution";
+/** New items (editors), contributions (members), or a new file for an item the album has (editors). */
+export type UploadMode = "items" | "contribution" | "replace";
 
 export type UploadTarget = {
   albumId: string;
   albumTitle: string;
   mode: UploadMode;
+  /** The item whose file is replaced, with mode `replace`. */
+  itemId?: string;
   /** Larger files are refused before they are sent. */
   maxBytes: number;
 };
@@ -36,6 +40,7 @@ export type UploadEntry = {
   albumId: string;
   albumTitle: string;
   mode: UploadMode;
+  itemId?: string;
   state: "queued" | "uploading" | "adding" | "done" | "failed";
   progress: number;
   result?: UploadResultView;
@@ -51,6 +56,9 @@ type Uploads = {
 
 const UploadsContext = createContext<Uploads | null>(null);
 
+/** What file pickers offer; the server and Immich decide what is accepted. */
+export const ACCEPTED_FILES = "image/*,video/*,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.orf,.raf,.rw2";
+
 /** Files sent at the same time. */
 const PARALLEL = 2;
 
@@ -59,7 +67,8 @@ let counter = 0;
 /**
  * Uploads that keep running while the user goes on to other pages: the layout holds them, the header shows how far they
  * have come, and an album page shows its own. Each file goes through tus, then to the album as an item (editors) or a
- * contribution (members), one at a time so that each gets its own result: created, already in Spexgram, or rejected.
+ * contribution (members), one at a time so that each gets its own result: created, already in Spexgram, or rejected; or it
+ * replaces the file of one of the album's items (editors), which is then processed again.
  */
 export function UploadsProvider({ children }: { children: React.ReactNode }) {
   const t = useTranslations("Uploads");
@@ -91,15 +100,22 @@ export function UploadsProvider({ children }: { children: React.ReactNode }) {
 
         update(entry.key, { state: "adding", progress: 1 });
 
-        const result = await addUploadsAction(entry.albumId, entry.mode, [uploadId]);
+        const result =
+          entry.mode === "replace"
+            ? await replaceFileAction(entry.itemId ?? "", entry.albumId, uploadId)
+            : await addUploadsAction(entry.albumId, entry.mode, [uploadId]);
 
         if (!result.ok) {
           update(entry.key, { state: "failed", error: result.message });
         } else {
-          update(entry.key, { state: "done", result: result.data[0] });
-          track(entry.mode === "items" ? "item-upload" : "contribution-upload", {
-            outcome: result.data[0]?.outcome ?? "NONE",
-          });
+          const added = result.data?.[0];
+
+          update(entry.key, { state: "done", result: added });
+          if (entry.mode === "replace") {
+            track("item-replace");
+          } else {
+            track(entry.mode === "items" ? "item-upload" : "contribution-upload", { outcome: added?.outcome ?? "NONE" });
+          }
           // The album's page shows the new item; other pages, e.g. one playing a video, are left alone
           if (pathnameRef.current.includes(entry.albumId)) {
             router.refresh();
@@ -147,6 +163,7 @@ export function UploadsProvider({ children }: { children: React.ReactNode }) {
           albumId: target.albumId,
           albumTitle: target.albumTitle,
           mode: target.mode,
+          itemId: target.itemId,
           state: tooLarge ? "failed" : "queued",
           progress: 0,
           error: tooLarge ? t("tooLarge") : undefined,
@@ -183,6 +200,7 @@ const isActive = (entry: UploadEntry) =>
 function UploadRow({ entry }: { entry: UploadEntry }) {
   const t = useTranslations("Uploads");
   const outcome = entry.result?.outcome;
+  const replaced = entry.mode === "replace" && entry.state === "done";
 
   return (
     <li
@@ -195,7 +213,7 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
             className="size-4 animate-spin"
             aria-hidden
           />
-        ) : outcome === "CREATED" ? (
+        ) : outcome === "CREATED" || replaced ? (
           <CheckCircle2
             className="size-4 text-green-600 dark:text-green-400"
             aria-hidden
@@ -217,7 +235,8 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
         <span className="text-muted-foreground block text-xs">
           {entry.state === "queued" && t("queued")}
           {entry.state === "uploading" && t("uploading", { percent: Math.round(entry.progress * 100) })}
-          {entry.state === "adding" && t("adding")}
+          {entry.state === "adding" && (entry.mode === "replace" ? t("replacing") : t("adding"))}
+          {replaced && t("replaced")}
           {entry.state === "failed" && (entry.error ?? t("failed"))}
           {outcome === "CREATED" && (entry.mode === "contribution" ? t("contributed") : t("created"))}
           {outcome === "REJECTED" && t("rejected", { message: entry.result?.message ?? "" })}
@@ -410,7 +429,7 @@ export function UploadDropZone({ target, hint }: { target: UploadTarget; hint?: 
           id={inputId}
           type="file"
           multiple
-          accept="image/*,video/*,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.orf,.raf,.rw2"
+          accept={ACCEPTED_FILES}
           className="sr-only"
           onChange={(event) => {
             add(event.target.files);

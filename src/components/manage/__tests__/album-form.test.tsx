@@ -72,15 +72,19 @@ describe("AlbumForm", () => {
     await userEvent.type(screen.getByLabelText("place"), "Kårhuset");
     await userEvent.click(screen.getByRole("button", { name: "save" }));
     await waitFor(() =>
-      expect(mocks.actions.updateAlbumAction).toHaveBeenCalledWith("a1", {
-        spexIds: [],
-        title: "Sittning",
-        kindId: "k1",
-        dateFrom: "2026-10-02",
-        dateTo: null,
-        place: "Kårhuset",
-        description: null,
-      })
+      expect(mocks.actions.updateAlbumAction).toHaveBeenCalledWith(
+        "a1",
+        {
+          spexIds: [],
+          title: "Sittning",
+          kindId: "k1",
+          dateFrom: "2026-10-02",
+          dateTo: null,
+          place: "Kårhuset",
+          description: null,
+        },
+        false
+      )
     );
     await waitFor(() => expect(mocks.router.refresh).toHaveBeenCalled());
 
@@ -152,7 +156,7 @@ describe("VisibilityControl", () => {
     await userEvent.click(screen.getByRole("checkbox"));
     mocks.actions.setAlbumVisibilityAction.mockResolvedValueOnce({ ok: true, data: 2 });
     await userEvent.click(screen.getByRole("button", { name: "apply" }));
-    await waitFor(() => expect(mocks.actions.setAlbumVisibilityAction).toHaveBeenCalledWith("a1", "PUBLIC", true));
+    await waitFor(() => expect(mocks.actions.setAlbumVisibilityAction).toHaveBeenCalledWith("a1", "PUBLIC", true, false));
     await waitFor(() => expect(mocks.toast.warning).toHaveBeenCalled());
     expect(mocks.dialogs.confirm.mock.calls[1][0].destructive).toBe(true);
 
@@ -170,7 +174,7 @@ describe("VisibilityControl", () => {
     await userEvent.click(screen.getByRole("button", { name: "apply" }));
     expect(mocks.dialogs.confirm.mock.calls.at(-1)?.[0].description).toContain("confirmParticipants");
     await waitFor(() =>
-      expect(mocks.actions.setAlbumVisibilityAction).toHaveBeenLastCalledWith("a1", "PARTICIPANTS", false)
+      expect(mocks.actions.setAlbumVisibilityAction).toHaveBeenLastCalledWith("a1", "PARTICIPANTS", false, false)
     );
   });
 

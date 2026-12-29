@@ -106,7 +106,7 @@ export function InfoPanel({
           <Row label={t("album")}>
             <Link
               href={`/albums/${item.album.id}`}
-              className="underline underline-offset-2 hover:text-white/80"
+              className="font-medium text-sky-300 hover:text-sky-200"
             >
               {item.album.title}
             </Link>
@@ -119,7 +119,7 @@ export function InfoPanel({
                 <li key={entry.id}>
                   <Link
                     href={`/spex/${entry.id}`}
-                    className="underline underline-offset-2 hover:text-white/80"
+                    className="font-medium text-sky-300 hover:text-sky-200"
                   >
                     {[entry.title, entry.year].filter(Boolean).join(" ")}
                   </Link>

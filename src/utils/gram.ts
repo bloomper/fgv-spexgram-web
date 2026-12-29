@@ -140,6 +140,17 @@ export function downloadName(
 }
 
 /**
+ * Of items about to be marked public, how many visitors then see, and how many their album keeps from them: an
+ * unpublished one, or one for participants. Those already public are not counted.
+ */
+export function publicNow(items: readonly { visibility: Visibility; album?: Visibility | null }[]) {
+  const changed = items.filter((item) => item.visibility !== "PUBLIC");
+  const shown = changed.filter((item) => item.album === "MEMBERS" || item.album === "PUBLIC").length;
+
+  return { shown, held: changed.length - shown };
+}
+
+/**
  * How many of an album's items visitors see once it is public: an item is seen with the narrower of its own and the
  * album's visibility, so only those marked public, unless `items` makes every item public too.
  */

@@ -6,6 +6,7 @@ import {
   albumsMerge,
   albumSplit,
   albumDelete,
+  albumFromItems,
   albumRestore,
   albumSetCover,
   albumSetVisibility,
@@ -17,6 +18,7 @@ import {
   getAlbumTitles,
   getItemPhotoEdit,
   itemEditPhoto,
+  itemReplaceFile,
   searchMergeCandidates,
   itemsDelete,
   itemsRestore,
@@ -31,7 +33,7 @@ import { type ActionResult, toActionResult } from "@/lib/graphql.server";
 import type { AlbumInput, ItemInput, ItemsInput, PhotoEditInput, ReportOutcome, Visibility } from "@/gql/graphql";
 import { withPolicyAction } from "@/utils/route.server";
 import { Policies } from "@/utils/policy.server";
-import { ID } from "@/utils/ids";
+import { ID, UPLOAD_ID } from "@/utils/ids";
 
 /** An item's own visibility; only an album is for participants. */
 const VISIBILITIES: ReadonlySet<string> = new Set(["UNPUBLISHED", "MEMBERS", "PUBLIC"]);
@@ -112,19 +114,26 @@ export async function searchMergeCandidatesAction(albumId: string, q: string) {
   return editor(async () => searchMergeCandidates(albumId, q.trim().slice(0, 100)));
 }
 
-/** Merges the other albums into this one: their items move here, and they go to the trash. */
-export async function mergeAlbumsAction(targetId: string, sourceIds: string[]): Promise<ActionResult<MergeResult | undefined>> {
+/**
+ * Merges the other albums into this one: their items move here, and they go to the trash. An album for participants is
+ * merged into one more people see only when `widerAudience` confirms it (see `useWiderAudience`).
+ */
+export async function mergeAlbumsAction(
+  targetId: string,
+  sourceIds: string[],
+  widerAudience = false
+): Promise<ActionResult<MergeResult | undefined>> {
   requireId(targetId);
   requireIds(sourceIds);
   return editor(async () => {
-    const result = await albumsMerge(targetId, sourceIds);
+    const result = await albumsMerge(targetId, sourceIds, widerAudience === true);
 
     changed([targetId, ...sourceIds]);
     return result?.albumsMerge;
   });
 }
 
-/** Moves the items into a new, unpublished album; returns its id. */
+/** Moves the items into a new, unpublished album (for participants when this one is); returns its id. */
 export async function splitAlbumAction(
   albumId: string,
   itemIds: string[],
@@ -155,31 +164,38 @@ export async function createAlbumAction(input: AlbumInput): Promise<ActionResult
   });
 }
 
-export async function updateAlbumAction(id: string, input: AlbumInput): Promise<ActionResult<null>> {
+/** Changes an album's fields; a spex is added to an album for participants only when `widerAudience` confirms it. */
+export async function updateAlbumAction(
+  id: string,
+  input: AlbumInput,
+  widerAudience = false
+): Promise<ActionResult<null>> {
   requireId(id);
   const clean = cleanAlbum(input);
 
   return editor(async () => {
-    await albumUpdate(id, clean);
+    await albumUpdate(id, clean, widerAudience === true);
     changed([id]);
     return null;
   });
 }
 
 /**
- * The data is how many items kept their visibility because an open report hides them.
+ * The data is how many items kept their visibility because an open report hides them. An album for participants is
+ * published for more people only when `widerAudience` confirms it.
  */
 export async function setAlbumVisibilityAction(
   id: string,
   visibility: Visibility,
-  items: boolean
+  items: boolean,
+  widerAudience = false
 ): Promise<ActionResult<number>> {
   requireId(id);
   if (!ALBUM_VISIBILITIES.has(visibility)) {
     throw new Error("Invalid visibility");
   }
   return editor(async () => {
-    const skipped = await albumSetVisibility(id, visibility, items);
+    const skipped = await albumSetVisibility(id, visibility, items, widerAudience === true);
 
     changed([id]);
     return skipped;
@@ -307,14 +323,31 @@ export async function editPhotoAction(
   });
 }
 
+/** Replaces an item's file with a finished tus upload; Immich processes it again, and the old file is deleted. */
+export async function replaceFileAction(id: string, albumId: string, uploadId: string): Promise<ActionResult<null>> {
+  requireId(id);
+  requireId(albumId);
+  if (!UPLOAD_ID.test(uploadId)) {
+    throw new Error("Invalid upload");
+  }
+  return editor(async () => {
+    await itemReplaceFile(id, uploadId);
+    changed([albumId]);
+    revalidatePath(`/items/${id}`);
+    return null;
+  });
+}
+
 /**
  * Changes many items at once: caption, credit, visibility or album (which also sorts unsorted items). The data is how
- * many items kept their visibility because an open report hides them.
+ * many items kept their visibility because an open report hides them. Items leave an album for participants for one more
+ * people see only when `widerAudience` confirms it (see `useWiderAudience`).
  */
 export async function updateItemsAction(
   ids: string[],
   input: ItemsInput,
-  albumIds: string[] = []
+  albumIds: string[] = [],
+  widerAudience = false
 ): Promise<ActionResult<number>> {
   requireIds(ids);
   requireVisibility(input.visibility);
@@ -325,16 +358,20 @@ export async function updateItemsAction(
     requireId(input.albumId);
   }
   return editor(async () => {
-    const skipped = await itemsUpdate(ids, {
-      caption: input.caption === undefined || input.caption === null ? null : input.caption.trim().slice(0, 2000),
-      photographer:
-        input.photographer === undefined || input.photographer === null
-          ? null
-          : input.photographer.trim().slice(0, 200),
-      visibility: input.visibility ?? null,
-      albumId: input.albumId ?? null,
-      takenDate: input.takenDate ?? null,
-    });
+    const skipped = await itemsUpdate(
+      ids,
+      {
+        caption: input.caption === undefined || input.caption === null ? null : input.caption.trim().slice(0, 2000),
+        photographer:
+          input.photographer === undefined || input.photographer === null
+            ? null
+            : input.photographer.trim().slice(0, 200),
+        visibility: input.visibility ?? null,
+        albumId: input.albumId ?? null,
+        takenDate: input.takenDate ?? null,
+      },
+      widerAudience === true
+    );
 
     changed([...albumIds, input.albumId]);
     return skipped;
@@ -372,7 +409,8 @@ export async function emptyTrashAction(): Promise<ActionResult<null>> {
 }
 
 /**
- * Creates an album from unsorted items: the album, then the items moved into it. The data is the album's id.
+ * Creates an album from items, unsorted or of other albums: for participants when some are from an album that is, else
+ * unpublished. The data is the album's id.
  */
 export async function albumFromItemsAction(
   title: string,
@@ -384,11 +422,8 @@ export async function albumFromItemsAction(
     throw new Error("Invalid date");
   }
   return editor(async () => {
-    const created = await albumCreate({ spexIds: [], title: title.trim().slice(0, 200), dateFrom });
+    const created = await albumFromItems(title.trim().slice(0, 200), dateFrom, ids);
 
-    if (created?.id) {
-      await itemsUpdate(ids, { albumId: created.id });
-    }
     changed([created?.id]);
     return created?.id;
   });

@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   pathname: "/albums/a1",
   uploadFile: vi.fn(),
   addUploadsAction: vi.fn(),
+  replaceFileAction: vi.fn(),
   track: vi.fn(),
 }));
 
@@ -24,6 +25,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/components/upload/tus.client", () => ({ uploadFile: mocks.uploadFile }));
 vi.mock("@/app/(app)/actions.server", () => ({ addUploadsAction: mocks.addUploadsAction }));
+vi.mock("@/app/(app)/manage/actions.server", () => ({ replaceFileAction: mocks.replaceFileAction }));
 vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: mocks.track }));
 
 const target: UploadTarget = { albumId: "a1", albumTitle: "Nobel 1975", mode: "items", maxBytes: 1000 };
@@ -138,6 +140,35 @@ describe("uploads", () => {
     ).toBeInTheDocument();
     await act(async () => finish("upload-id"));
     await waitFor(() => expect(screen.getByText("created")).toBeInTheDocument());
+  });
+
+  it("replaces an item's file, and says why when it was not taken", async () => {
+    function Replace() {
+      const { enqueue } = useUploads();
+      const replace = (name: string) =>
+        enqueue([file(name)], { ...target, mode: "replace", itemId: "i1" });
+
+      return <button onClick={() => ["ny.jpg", "fel.txt"].forEach(replace)}>replace</button>;
+    }
+
+    mocks.replaceFileAction
+      .mockResolvedValueOnce({ ok: true, data: null })
+      .mockResolvedValueOnce({ ok: false, message: "Filen togs inte emot" });
+    render(
+      <UploadsProvider>
+        <Replace />
+        <UploadList albumId="a1" />
+      </UploadsProvider>
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "replace" }));
+
+    await waitFor(() => expect(screen.getByText("replaced")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Filen togs inte emot")).toBeInTheDocument());
+    expect(mocks.replaceFileAction).toHaveBeenCalledWith("i1", "a1", "upload-id");
+    expect(mocks.addUploadsAction).not.toHaveBeenCalled();
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    expect(mocks.track).toHaveBeenCalledWith("item-replace");
   });
 
   it("is used within its provider only", () => {

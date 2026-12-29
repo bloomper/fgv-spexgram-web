@@ -269,6 +269,121 @@ test.describe("Editing", () => {
     await expect(dialog.getByRole("button", { name: "Slå ihop med ett album" })).toBeEnabled();
   });
 
+  test("photos leave an album for participants for one more people see only when the editor confirms it", async ({
+    page,
+    loginAs,
+    mock,
+  }) => {
+    const inMembersAlbum = async () => (await mock.state()).items.filter((item) => item.albumId === ids.membersAlbum);
+
+    await loginAs("editor");
+    await page.goto(`/manage/albums/${ids.rehearsals}`);
+    await page.getByRole("radio", { name: /^Medverkande/ }).check();
+    await page.getByRole("button", { name: "Ändra synligheten" }).click();
+    await answerDialog(page, "Ändra synligheten");
+    await expect
+      .poll(async () => (await mock.state()).albums.find((album) => album.id === ids.rehearsals)?.visibility)
+      .toBe("PARTICIPANTS");
+
+    await page.getByRole("checkbox", { name: /^Markera / }).first().check();
+    await page.getByRole("toolbar").getByRole("button", { name: "Flytta" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /Sittning efter premiären/ })
+      .click();
+
+    const question = page.getByRole("alertdialog", { name: "Visa för fler?" });
+
+    await expect(question).toContainText("är bara för de medverkande");
+    await question.getByRole("button", { name: "Avbryt" }).click();
+    await expect(question).toBeHidden();
+    expect(await inMembersAlbum()).toHaveLength(3);
+
+    await page.goto(`/manage/albums/${ids.membersAlbum}`);
+    await page.getByRole("button", { name: "Slå ihop…" }).click();
+    await page.getByRole("dialog").getByRole("checkbox", { name: /Repetitioner våren 1975/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Slå ihop med ett album" }).click();
+    await question.getByRole("button", { name: "Flytta och visa för fler" }).click();
+    await expect(page.getByText("3 bilder och filmer flyttades", { exact: false })).toBeVisible();
+    expect(await inMembersAlbum()).toHaveLength(6);
+  });
+
+  test("an album for participants is still so while unpublished, and visitors never see its public photos", async ({
+    page,
+    loginAs,
+    mock,
+  }) => {
+    const album = async () => (await mock.state()).albums.find((candidate) => candidate.id === ids.membersAlbum)!;
+    const choose = async (name: RegExp) => {
+      await page.getByRole("radio", { name }).check();
+      await page.getByRole("button", { name: "Ändra synligheten" }).click();
+    };
+    const question = page.getByRole("alertdialog");
+
+    await loginAs("editor");
+    await page.goto(`/manage/albums/${ids.membersAlbum}`);
+    await choose(/^Medverkande/);
+    await answerDialog(page, "Ändra synligheten");
+    await expect.poll(async () => (await album()).visibility).toBe("PARTICIPANTS");
+    await expect(page.getByRole("button", { name: "Ändra synligheten" })).toBeDisabled();
+
+    // Another spex would let its participants in
+    await page.getByLabel("Lägg till fler spex").fill("Statyer");
+    await page.getByRole("button", { name: /Statyerna 1990/ }).click();
+    await page.getByRole("button", { name: "Spara", exact: true }).click();
+    await expect(question).toContainText("Medverkande i ett annat spex skulle också se det.");
+    await question.getByRole("button", { name: "Avbryt" }).click();
+    await expect(question).toBeHidden();
+    expect((await album()).spexIds).toHaveLength(1);
+
+    await page.reload();
+    await choose(/^Opublicerad/);
+    await expect(question).toContainText("fortfarande bara för de medverkande");
+    await answerDialog(page, "Ändra synligheten");
+    await expect(page.getByText("Albumet är opublicerat men bara för de medverkande")).toBeVisible();
+
+    await choose(/^Medlemmar/);
+    await expect(question).toContainText("nu blir det synligt för fler");
+    await answerDialog(page, "Ändra synligheten");
+    await expect.poll(async () => (await album()).visibility).toBe("MEMBERS");
+    expect((await mock.state()).items.find((item) => item.id === ids.publicItemInMembersAlbum)?.visibility).toBe(
+      "MEMBERS"
+    );
+  });
+
+  test("an editor replaces an item's file, which is processed again", async ({ page, loginAs, mock }) => {
+    const row = (name: string) => page.getByTestId("upload-row").filter({ hasText: name });
+    const replaceWith = async (file: { name: string; mimeType: string; buffer: Buffer }) => {
+      await page.goto(`/manage/albums/${ids.publicAlbum}?item=${ids.publicItem}`);
+
+      const chooser = page.waitForEvent("filechooser");
+
+      await page.getByRole("dialog").getByRole("button", { name: "Ersätt filen…" }).click();
+      await (await chooser).setFiles(file);
+
+      const question = page.getByRole("alertdialog", { name: "Ersätta filen?" });
+
+      await expect(question).toContainText(file.name);
+      await question.getByRole("button", { name: "Ersätt", exact: true }).click();
+      await expect(page.getByRole("dialog")).toBeHidden();
+    };
+
+    await loginAs("editor");
+    await replaceWith({ name: "lista.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+    await expect(row("lista.txt")).toContainText("Filen togs inte emot: Filtypen stöds inte");
+
+    await replaceWith(photo("retuscherad.jpg"));
+    await expect(row("retuscherad.jpg")).toContainText("Filen är ersatt, bearbetas");
+    await expect(page.getByTestId("managed-item").filter({ hasText: "Finalen med hela ensemblen" })).toContainText(
+      "Bearbetas"
+    );
+    expect((await mock.state()).items.find((item) => item.id === ids.publicItem)).toMatchObject({
+      originalFileName: "retuscherad.jpg",
+      caption: "Finalen med hela ensemblen",
+      status: "PROCESSING",
+    });
+  });
+
   test("the change log lists the editor's changes", async ({ page, loginAs }) => {
     await loginAs("editor");
     await page.goto(`/manage/albums/${ids.membersAlbum}`);

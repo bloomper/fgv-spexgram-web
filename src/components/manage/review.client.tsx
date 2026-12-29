@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Check, Pencil, User, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { ItemImage } from "@/components/gram/item-image.client";
+import { useRejection } from "@/components/manage/use-rejection.client";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import {
   reviewContributionsAction,
@@ -43,6 +44,7 @@ export function ContributionReview({ items }: { items: (GalleryItem & { fileSize
   const locale = useLocale();
   const router = useRouter();
   const dialogs = useDialogs();
+  const [askRejection, rejectionDialog] = useRejection();
   const [pending, start] = useTransition();
   const groups = new Map<string, { title: string; items: typeof items }>();
 
@@ -58,22 +60,15 @@ export function ContributionReview({ items }: { items: (GalleryItem & { fileSize
     let message: string | null = null;
 
     if (!accept) {
-      if (
-        !(await dialogs.confirm({
-          title: t("rejectTitle", { count: ids.length }),
-          description: t("rejectText"),
-          confirmLabel: t("reject"),
-          destructive: true,
-        }))
-      ) {
+      const rejection = await askRejection({
+        title: t("rejectTitle", { count: ids.length }),
+        description: t("rejectText"),
+      });
+
+      if (!rejection) {
         return;
       }
-      message = await dialogs.prompt({
-        title: t("messageTitle"),
-        label: t("message"),
-        confirmLabel: t("send"),
-        maxLength: 2000,
-      });
+      message = rejection.message;
     }
     start(async () => {
       const result = await reviewContributionsAction(ids, accept, message);
@@ -125,6 +120,7 @@ export function ContributionReview({ items }: { items: (GalleryItem & { fileSize
 
   return (
     <div className="space-y-6">
+      {rejectionDialog}
       {[...groups.entries()].map(([albumId, group]) => (
         <section
           key={albumId}
@@ -237,36 +233,29 @@ export function ContributionReview({ items }: { items: (GalleryItem & { fileSize
 }
 
 /**
- * Members' album suggestions waiting for review: accepting publishes the album for members, rejecting deletes it with
- * its contributions.
+ * Members' album suggestions waiting for review: accepting publishes the album for members, rejecting puts it in the
+ * trash with everything in it.
  */
 export function SuggestionReview({ suggestions }: { suggestions: Suggestion[] }) {
   const t = useTranslations("Review");
   const locale = useLocale();
   const router = useRouter();
-  const dialogs = useDialogs();
+  const [askRejection, rejectionDialog] = useRejection();
   const [pending, start] = useTransition();
 
   const review = async (id: string, accept: boolean) => {
     let message: string | null = null;
 
     if (!accept) {
-      if (
-        !(await dialogs.confirm({
-          title: t("rejectSuggestionTitle"),
-          description: t("rejectSuggestionText"),
-          confirmLabel: t("reject"),
-          destructive: true,
-        }))
-      ) {
+      const rejection = await askRejection({
+        title: t("rejectSuggestionTitle"),
+        description: t("rejectSuggestionText"),
+      });
+
+      if (!rejection) {
         return;
       }
-      message = await dialogs.prompt({
-        title: t("messageTitle"),
-        label: t("message"),
-        confirmLabel: t("send"),
-        maxLength: 2000,
-      });
+      message = rejection.message;
     }
     start(async () => {
       const result = await reviewSuggestionAction(id, accept, message);
@@ -289,56 +278,59 @@ export function SuggestionReview({ suggestions }: { suggestions: Suggestion[] })
     );
   }
   return (
-    <ul className="divide-y overflow-hidden rounded-lg border">
-      {suggestions.map((suggestion) => (
-        <li
-          key={suggestion.id}
-          className="link-row flex flex-wrap items-start gap-3 p-3"
-        >
-          <div className="min-w-0 flex-1 space-y-1 text-sm">
-            <p className="font-medium">
-              {suggestion.album ? (
-                <Link
-                  href={`/manage/albums/${suggestion.album.id}`}
-                  className="row-link"
-                >
-                  {suggestion.title}
-                </Link>
-              ) : (
-                suggestion.title
-              )}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {[
-                suggestion.suggestedBy,
-                formatPeriod(suggestion.album?.dateFrom, suggestion.album?.dateTo, locale),
-                suggestion.album?.place,
-                formatInstant(suggestion.createdAt),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            {suggestion.album?.description && <p>{suggestion.album.description}</p>}
-          </div>
-          <div className="flex gap-1">
-            <Button
-              size="sm"
-              disabled={pending}
-              onClick={() => review(suggestion.id, true)}
-            >
-              <Check /> {t("accept")}
-            </Button>
-            <Button
-              size="sm"
-              variant="destructive"
-              disabled={pending}
-              onClick={() => review(suggestion.id, false)}
-            >
-              <X /> {t("reject")}
-            </Button>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <>
+      {rejectionDialog}
+      <ul className="divide-y overflow-hidden rounded-lg border">
+        {suggestions.map((suggestion) => (
+          <li
+            key={suggestion.id}
+            className="link-row flex flex-wrap items-start gap-3 p-3"
+          >
+            <div className="min-w-0 flex-1 space-y-1 text-sm">
+              <p className="font-medium">
+                {suggestion.album ? (
+                  <Link
+                    href={`/manage/albums/${suggestion.album.id}`}
+                    className="row-link"
+                  >
+                    {suggestion.title}
+                  </Link>
+                ) : (
+                  suggestion.title
+                )}
+              </p>
+              <p className="text-muted-foreground text-xs">
+                {[
+                  suggestion.suggestedBy,
+                  formatPeriod(suggestion.album?.dateFrom, suggestion.album?.dateTo, locale),
+                  suggestion.album?.place,
+                  formatInstant(suggestion.createdAt),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {suggestion.album?.description && <p>{suggestion.album.description}</p>}
+            </div>
+            <div className="flex gap-1">
+              <Button
+                size="sm"
+                disabled={pending}
+                onClick={() => review(suggestion.id, true)}
+              >
+                <Check /> {t("accept")}
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={pending}
+                onClick={() => review(suggestion.id, false)}
+              >
+                <X /> {t("reject")}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

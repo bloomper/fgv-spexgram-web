@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Crop, Eye, FolderInput, ImageIcon, PenLine, Trash2, User } from "lucide-react";
+import { Crop, Eye, FileUp, FolderInput, ImageIcon, PenLine, Trash2, User } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
@@ -17,7 +17,9 @@ import { Checkbox } from "@bloomper/fgv-web-ui/ui/checkbox";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { ItemImage } from "@/components/gram/item-image.client";
 import { VisibilityBadge } from "@/components/gram/visibility-badge";
+import { ACCEPTED_FILES, useUploads } from "@/components/upload/uploads.client";
 import { PhotoEditor } from "@/components/manage/photo-editor.client";
+import { useWiderAudience } from "@/components/manage/use-wider-audience.client";
 import {
   albumTitlesAction,
   setCoverAction,
@@ -28,7 +30,7 @@ import {
 } from "@/app/(app)/manage/actions.server";
 import type { Visibility } from "@/gql/graphql";
 import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
-import { altText, type GalleryItem, VISIBILITIES } from "@/utils/gram";
+import { altText, type GalleryItem, publicNow, VISIBILITIES } from "@/utils/gram";
 import { formatPeriod } from "@/utils/format";
 import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
@@ -50,6 +52,8 @@ export function ItemsManager({
   coverId,
   spexflixUrl,
   openItem,
+  albumVisibility,
+  maxBytes,
 }: {
   albumId: string | null;
   albumTitle?: string;
@@ -58,12 +62,17 @@ export function ItemsManager({
   spexflixUrl?: string | null;
   /** An item to open at once, e.g. from its page's *Edit*; it may be on another page of the album. */
   openItem?: ManagedItem | null;
+  /** Who sees the album, `PARTICIPANTS` also for an unpublished one that is for them. */
+  albumVisibility: Visibility;
+  /** The largest file accepted, for replacing an item's file. */
+  maxBytes: number;
 }) {
   const t = useTranslations("Items");
   const v = useTranslations("Visibility");
   const locale = useLocale();
   const router = useRouter();
   const dialogs = useDialogs();
+  const confirmWider = useWiderAudience();
   const [selected, setSelected] = useServerState<Set<string>>(new Set(), () => items.map((item) => item.id).join());
   const [editing, setEditing] = useState<ManagedItem | null>(openItem ?? null);
   const [pending, start] = useTransition();
@@ -81,10 +90,13 @@ export function ItemsManager({
       return next;
     });
 
-  const run = (work: () => Promise<{ ok: boolean; message?: string; data?: unknown }>, done: string, event?: string) =>
+  const run = (work: () => Promise<{ ok: boolean; message?: string; data?: unknown } | null>, done: string, event?: string) =>
     start(async () => {
       const result = await work();
 
+      if (result === null) {
+        return;
+      }
       if (result.ok) {
         if (event) {
           track(event, { count: ids.length });
@@ -134,10 +146,17 @@ export function ItemsManager({
       return;
     }
     if (chosen === "PUBLIC") {
-      const newly = items.filter((item) => selected.has(item.id) && item.visibility !== "PUBLIC").length;
+      const { shown, held } = publicNow(
+        items
+          .filter((item) => selected.has(item.id))
+          .map((item) => ({ visibility: item.visibility, album: albumVisibility }))
+      );
       const confirmed = await dialogs.confirm({
         title: t("publicTitle"),
-        description: t("publicText", { count: newly }),
+        description:
+          held === 0
+            ? t("publicText", { count: shown })
+            : t(albumVisibility === "PARTICIPANTS" ? "publicHeldParticipants" : "publicHeldUnpublished"),
         confirmLabel: t("makePublic"),
         destructive: true,
       });
@@ -192,7 +211,14 @@ export function ItemsManager({
         });
       }
     } else if (target) {
-      run(() => updateItemsAction(ids, { albumId: target }, albumId ? [albumId] : []), t("moved"), "items-move");
+      run(
+        () =>
+          confirmWider((widerAudience) =>
+            updateItemsAction(ids, { albumId: target }, albumId ? [albumId] : [], widerAudience)
+          ),
+        t("moved"),
+        "items-move"
+      );
     }
   };
 
@@ -353,6 +379,8 @@ export function ItemsManager({
         <ItemEditor
           item={editing}
           albumId={albumId}
+          albumTitle={albumTitle}
+          maxBytes={maxBytes}
           isCover={editing.id === coverId}
           onClose={() => setEditing(null)}
         />
@@ -362,28 +390,51 @@ export function ItemsManager({
 }
 
 /**
- * One item's caption, photographer, date taken and position, making it the album's cover, and for a photo turning and
- * cropping it (`PhotoEditor`).
+ * One item's caption, photographer, date taken and position, making it the album's cover, replacing its file, and for a
+ * photo turning and cropping it (`PhotoEditor`). A new file is sent with the album's other uploads, which show how far
+ * it has come and what went wrong; the item is then processed again.
  */
 function ItemEditor({
   item,
   albumId,
+  albumTitle,
+  maxBytes,
   isCover,
   onClose,
 }: {
   item: ManagedItem;
   albumId: string | null;
+  albumTitle?: string;
+  maxBytes: number;
   isCover: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("Items");
   const locale = useLocale();
   const router = useRouter();
+  const dialogs = useDialogs();
+  const { enqueue } = useUploads();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [pending, start] = useTransition();
   const [removePosition, setRemovePosition] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState(false);
   const [photoEdited, setPhotoEdited] = useState(false);
   const editable = item.type === "PHOTO" && item.status === "READY" && item.media !== null;
+
+  const replaceFile = async (file: File) => {
+    if (
+      albumId &&
+      (await dialogs.confirm({
+        title: t("replaceTitle"),
+        description: t("replaceText", { file: file.name }),
+        confirmLabel: t("replace"),
+        destructive: true,
+      }))
+    ) {
+      enqueue([file], { albumId, albumTitle: albumTitle ?? "", mode: "replace", itemId: item.id, maxBytes });
+      onClose();
+    }
+  };
 
   if (editingPhoto) {
     return (
@@ -465,6 +516,35 @@ function ItemEditor({
                 >
                   <Crop /> {t("editPhoto")}
                 </Button>
+              )}
+              {albumId && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => fileInput.current?.click()}
+                  >
+                    <FileUp /> {t("replaceFile")}
+                  </Button>
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept={ACCEPTED_FILES}
+                    className="hidden"
+                    aria-label={t("replaceFile")}
+                    data-testid="replace-file"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+
+                      event.target.value = "";
+                      if (file) {
+                        void replaceFile(file);
+                      }
+                    }}
+                  />
+                </>
               )}
               {(photoEdited || item.editPending) && (
                 <p
