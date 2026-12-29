@@ -434,7 +434,7 @@
       "sectionText": "For an occasion that arrived as several albums: the photos and videos of the other albums move here. Albums about the same spex are suggested, and any album can be searched for.",
       "button": "Merge other albums…",
       "title": "Merge other albums",
-      "text": "The photos and videos of the chosen albums move here and keep their visibility (the files stay where they are). This album gets the dates, place and spex it lacks. The other albums go to the trash and can be restored.",
+      "text": "The photos and videos of the chosen albums move here and keep their visibility (the files stay where they are). This album gets the dates, place and spex it lacks (no spex if it is for participants). The other albums go to the trash and can be restored.",
       "items": "{count, plural, one {# photo} other {# photos}}",
       "unpublished": "Unpublished",
       "summary": "{albums, plural, one {One album} other {# albums}} with {items, plural, one {# photo or video} other {# photos and videos}} are merged into this one.",
@@ -470,6 +470,11 @@
     "saved": "The visibility has been changed",
     "skipped": "{count, plural, one {# photo or video} other {# photos and videos}} kept their visibility, since an open report hides them.",
     "participantsNeedSpex": "Choose a spex for the album first."
+  },
+  "WiderAudience": {
+    "title": "Show to more people?",
+    "question": "Do you want to move them anyway?",
+    "confirm": "Move and show to more"
   },
   "BulkPublish": {
     "title": "Publish albums",
@@ -547,7 +552,7 @@
     "moveNew": "New album…",
     "splitTitle": "{count, plural, one {Move # photo or video to a new album} other {Move # photos and videos to a new album}}",
     "splitLabel": "Title of the new album",
-    "splitText": "The new album is unpublished, about the same spex, on the same dates and place. At least one photo or video must stay in this album.",
+    "splitText": "The new album is unpublished (for participants if this album is), about the same spex, on the same dates and place. At least one photo or video must stay in this album.",
     "splitDefault": "{title} – part 2",
     "splitConfirm": "Create and move",
     "splitDone": "{count, plural, one {# photo or video was moved} other {# photos and videos were moved}} to the new album",

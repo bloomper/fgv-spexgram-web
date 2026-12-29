@@ -26,6 +26,7 @@ import {
   trashItemsAction,
   updateItemsAction,
 } from "@/app/(app)/manage/actions.server";
+import { useWiderAudience } from "@/components/manage/use-wider-audience.client";
 import { downloadName, type GalleryItem, VISIBILITIES } from "@/utils/gram";
 import { formatPeriod } from "@/utils/format";
 import { track } from "@bloomper/fgv-web-ui/shell/track";
@@ -64,6 +65,7 @@ export function SelectionBar({
   const t = useTranslations("Selection");
   const locale = useLocale();
   const dialogs = useDialogs();
+  const confirmWider = useWiderAudience();
   const [pending, start] = useTransition();
   const ids = items.map((item) => item.id);
   const photos = items.filter((item) => item.type === "PHOTO" && item.media);
@@ -122,11 +124,14 @@ export function SelectionBar({
       await newAlbum();
     } else if (target) {
       start(async () => {
-        track("items-move", { count: ids.length });
-        done(await updateItemsAction(ids, { albumId: target }, albumIdsOf(items)), t("moved", { count: ids.length }), {
-          kind: "changed",
-          ids,
-        });
+        const result = await confirmWider((widerAudience) =>
+          updateItemsAction(ids, { albumId: target }, albumIdsOf(items), widerAudience)
+        );
+
+        if (result) {
+          track("items-move", { count: ids.length });
+          done(result, t("moved", { count: ids.length }), { kind: "changed", ids });
+        }
       });
     }
   };

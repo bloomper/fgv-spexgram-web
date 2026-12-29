@@ -18,6 +18,7 @@ import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { ItemImage } from "@/components/gram/item-image.client";
 import { VisibilityBadge } from "@/components/gram/visibility-badge";
 import { PhotoEditor } from "@/components/manage/photo-editor.client";
+import { useWiderAudience } from "@/components/manage/use-wider-audience.client";
 import {
   albumTitlesAction,
   setCoverAction,
@@ -64,6 +65,7 @@ export function ItemsManager({
   const locale = useLocale();
   const router = useRouter();
   const dialogs = useDialogs();
+  const confirmWider = useWiderAudience();
   const [selected, setSelected] = useServerState<Set<string>>(new Set(), () => items.map((item) => item.id).join());
   const [editing, setEditing] = useState<ManagedItem | null>(openItem ?? null);
   const [pending, start] = useTransition();
@@ -81,10 +83,13 @@ export function ItemsManager({
       return next;
     });
 
-  const run = (work: () => Promise<{ ok: boolean; message?: string; data?: unknown }>, done: string, event?: string) =>
+  const run = (work: () => Promise<{ ok: boolean; message?: string; data?: unknown } | null>, done: string, event?: string) =>
     start(async () => {
       const result = await work();
 
+      if (result === null) {
+        return;
+      }
       if (result.ok) {
         if (event) {
           track(event, { count: ids.length });
@@ -192,7 +197,14 @@ export function ItemsManager({
         });
       }
     } else if (target) {
-      run(() => updateItemsAction(ids, { albumId: target }, albumId ? [albumId] : []), t("moved"), "items-move");
+      run(
+        () =>
+          confirmWider((widerAudience) =>
+            updateItemsAction(ids, { albumId: target }, albumId ? [albumId] : [], widerAudience)
+          ),
+        t("moved"),
+        "items-move"
+      );
     }
   };
 

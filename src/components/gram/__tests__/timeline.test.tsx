@@ -210,7 +210,7 @@ describe("Timeline", () => {
 
     mocks.dialogs.choose.mockResolvedValueOnce("a2");
     await userEvent.click(screen.getByRole("button", { name: "move" }));
-    await waitFor(() => expect(mocks.updateItemsAction).toHaveBeenCalledWith(["i2"], { albumId: "a2" }, ["a1"]));
+    await waitFor(() => expect(mocks.updateItemsAction).toHaveBeenCalledWith(["i2"], { albumId: "a2" }, ["a1"], false));
 
     await userEvent.click(screen.getByRole("button", { name: `select:${JSON.stringify({ name: "Kören" })}` }));
     mocks.dialogs.prompt.mockResolvedValueOnce("Kören 1984");

@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { mergeAlbumsAction, searchMergeCandidatesAction } from "@/app/(app)/manage/actions.server";
+import { useWiderAudience } from "@/components/manage/use-wider-audience.client";
 import { mergeRows } from "@/lib/gram/merge-candidates";
 import { formatPeriod } from "@/utils/format";
 
@@ -25,8 +26,8 @@ export type MergeCandidate = {
 
 /**
  * Merges other albums into this one: those about the same spex are suggested, and any other can be searched for. Their
- * photos and videos move here (the files stay where they are), the album takes the dates, place and spex it lacks, and
- * the other albums go to the trash, where they can be restored. `compact` is the short button of the page header.
+ * photos and videos move here (the files stay where they are), the album takes the dates, place and spex it lacks (no
+ * spex when it is for participants), and the other albums go to the trash, where they can be restored. `compact` is the short button of the page header.
  */
 export function MergeAlbums({
   albumId,
@@ -41,6 +42,7 @@ export function MergeAlbums({
   const tCommon = useTranslations("Common");
   const locale = useLocale();
   const router = useRouter();
+  const confirmWider = useWiderAudience();
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<MergeCandidate[]>([]);
   const [query, setQuery] = useState("");
@@ -100,8 +102,11 @@ export function MergeAlbums({
 
   const submit = () =>
     start(async () => {
-      const result = await mergeAlbumsAction(albumId, [...selected]);
+      const result = await confirmWider((widerAudience) => mergeAlbumsAction(albumId, [...selected], widerAudience));
 
+      if (result === null) {
+        return;
+      }
       if (!result.ok) {
         toast.error(result.message);
       } else if (result.data) {

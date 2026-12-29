@@ -112,19 +112,26 @@ export async function searchMergeCandidatesAction(albumId: string, q: string) {
   return editor(async () => searchMergeCandidates(albumId, q.trim().slice(0, 100)));
 }
 
-/** Merges the other albums into this one: their items move here, and they go to the trash. */
-export async function mergeAlbumsAction(targetId: string, sourceIds: string[]): Promise<ActionResult<MergeResult | undefined>> {
+/**
+ * Merges the other albums into this one: their items move here, and they go to the trash. An album for participants is
+ * merged into one more people see only when `widerAudience` confirms it (see `useWiderAudience`).
+ */
+export async function mergeAlbumsAction(
+  targetId: string,
+  sourceIds: string[],
+  widerAudience = false
+): Promise<ActionResult<MergeResult | undefined>> {
   requireId(targetId);
   requireIds(sourceIds);
   return editor(async () => {
-    const result = await albumsMerge(targetId, sourceIds);
+    const result = await albumsMerge(targetId, sourceIds, widerAudience === true);
 
     changed([targetId, ...sourceIds]);
     return result?.albumsMerge;
   });
 }
 
-/** Moves the items into a new, unpublished album; returns its id. */
+/** Moves the items into a new, unpublished album (for participants when this one is); returns its id. */
 export async function splitAlbumAction(
   albumId: string,
   itemIds: string[],
@@ -309,12 +316,14 @@ export async function editPhotoAction(
 
 /**
  * Changes many items at once: caption, credit, visibility or album (which also sorts unsorted items). The data is how
- * many items kept their visibility because an open report hides them.
+ * many items kept their visibility because an open report hides them. Items leave an album for participants for one more
+ * people see only when `widerAudience` confirms it (see `useWiderAudience`).
  */
 export async function updateItemsAction(
   ids: string[],
   input: ItemsInput,
-  albumIds: string[] = []
+  albumIds: string[] = [],
+  widerAudience = false
 ): Promise<ActionResult<number>> {
   requireIds(ids);
   requireVisibility(input.visibility);
@@ -325,16 +334,20 @@ export async function updateItemsAction(
     requireId(input.albumId);
   }
   return editor(async () => {
-    const skipped = await itemsUpdate(ids, {
-      caption: input.caption === undefined || input.caption === null ? null : input.caption.trim().slice(0, 2000),
-      photographer:
-        input.photographer === undefined || input.photographer === null
-          ? null
-          : input.photographer.trim().slice(0, 200),
-      visibility: input.visibility ?? null,
-      albumId: input.albumId ?? null,
-      takenDate: input.takenDate ?? null,
-    });
+    const skipped = await itemsUpdate(
+      ids,
+      {
+        caption: input.caption === undefined || input.caption === null ? null : input.caption.trim().slice(0, 2000),
+        photographer:
+          input.photographer === undefined || input.photographer === null
+            ? null
+            : input.photographer.trim().slice(0, 200),
+        visibility: input.visibility ?? null,
+        albumId: input.albumId ?? null,
+        takenDate: input.takenDate ?? null,
+      },
+      widerAudience === true
+    );
 
     changed([...albumIds, input.albumId]);
     return skipped;

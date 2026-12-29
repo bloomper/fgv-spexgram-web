@@ -269,6 +269,45 @@ test.describe("Editing", () => {
     await expect(dialog.getByRole("button", { name: "Slå ihop med ett album" })).toBeEnabled();
   });
 
+  test("photos leave an album for participants for one more people see only when the editor confirms it", async ({
+    page,
+    loginAs,
+    mock,
+  }) => {
+    const inMembersAlbum = async () => (await mock.state()).items.filter((item) => item.albumId === ids.membersAlbum);
+
+    await loginAs("editor");
+    await page.goto(`/manage/albums/${ids.rehearsals}`);
+    await page.getByRole("radio", { name: /^Medverkande/ }).check();
+    await page.getByRole("button", { name: "Ändra synligheten" }).click();
+    await answerDialog(page, "Ändra synligheten");
+    await expect
+      .poll(async () => (await mock.state()).albums.find((album) => album.id === ids.rehearsals)?.visibility)
+      .toBe("PARTICIPANTS");
+
+    await page.getByRole("checkbox", { name: /^Markera / }).first().check();
+    await page.getByRole("toolbar").getByRole("button", { name: "Flytta" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /Sittning efter premiären/ })
+      .click();
+
+    const question = page.getByRole("alertdialog", { name: "Visa för fler?" });
+
+    await expect(question).toContainText("visas bara för de medverkande");
+    await question.getByRole("button", { name: "Avbryt" }).click();
+    await expect(question).toBeHidden();
+    expect(await inMembersAlbum()).toHaveLength(3);
+
+    await page.goto(`/manage/albums/${ids.membersAlbum}`);
+    await page.getByRole("button", { name: "Slå ihop…" }).click();
+    await page.getByRole("dialog").getByRole("checkbox", { name: /Repetitioner våren 1975/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Slå ihop med ett album" }).click();
+    await question.getByRole("button", { name: "Flytta och visa för fler" }).click();
+    await expect(page.getByText("3 bilder och filmer flyttades", { exact: false })).toBeVisible();
+    expect(await inMembersAlbum()).toHaveLength(6);
+  });
+
   test("the change log lists the editor's changes", async ({ page, loginAs }) => {
     await loginAs("editor");
     await page.goto(`/manage/albums/${ids.membersAlbum}`);

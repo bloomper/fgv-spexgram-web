@@ -531,6 +531,21 @@ function uploadResult(persona, uploadId, a, contribution) {
   };
 }
 
+/** Photos of an album for participants are shown to more people elsewhere only when the editor confirms it. */
+function requireNarrower(from, to, confirmed) {
+  const party = from.find((a) => a && a.id !== to.id && a.visibility === "PARTICIPANTS");
+  const wider =
+    RANK[to.visibility] > RANK.PARTICIPANTS ||
+    (to.visibility === "PARTICIPANTS" && party && !to.spexIds.every((id) => party.spexIds.includes(id)));
+
+  if (party && wider && !confirmed) {
+    throw new GraphQLError(
+      "WIDER_AUDIENCE",
+      `Bilderna och filmerna i "${party.title}" visas bara för de medverkande i dess spex. I "${to.title}" kan alla medlemmar se dem.`
+    );
+  }
+}
+
 function editableItems(persona, ids) {
   requireEditor(persona);
   return ids.map((id) => {
@@ -1021,6 +1036,22 @@ const resolvers = {
     audit(persona, "VISIBILITY", "ALBUM", id, `Gjorde albumet ${a.title} ${visibility}`);
     return { albumSetVisibility: { album: { id, visibility }, skipped } };
   },
+  AlbumsMerge: (persona, { targetId, sourceIds, widerAudience }) => {
+    requireEditor(persona);
+
+    const target = albumById(targetId);
+    const sources = sourceIds.map(albumById);
+    const moved = state.items.filter((i) => sourceIds.includes(i.albumId));
+
+    requireNarrower(sources, target, widerAudience);
+    moved.forEach((i) => {
+      i.albumId = targetId;
+    });
+    sources.forEach((a) => {
+      a.trashedAt = new Date().toISOString();
+    });
+    return { albumsMerge: { album: { id: targetId }, moved: moved.length, trashed: sources.length } };
+  },
   AlbumSetCover: (persona, { id, itemId }) => {
     requireEditor(persona);
     albumById(id).coverItemId = itemId ?? null;
@@ -1102,8 +1133,17 @@ const resolvers = {
     audit(persona, "UPDATE", "ITEM", id, `Ändrade ${found.caption ?? found.originalFileName}`);
     return { itemUpdate: { id } };
   },
-  ItemsUpdate: (persona, { ids, input }) => {
+  ItemsUpdate: (persona, { ids, input, widerAudience }) => {
     const found = editableItems(persona, ids);
+
+    if (input.albumId) {
+      requireNarrower(
+        found.map((i) => albumById(i.albumId)),
+        albumById(input.albumId),
+        widerAudience
+      );
+    }
+
     let skipped = 0;
 
     for (const i of found) {

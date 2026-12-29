@@ -170,6 +170,9 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   the section above the trash) merges other albums into it (`MergeAlbums`): those about the same spex are suggested,
   any other is found through `search` (the server merges albums of any spex); suggestions and trashed albums are not
   offered.
+- **A wider audience**: only an album says that its items are for participants, so the server refuses (`WIDER_AUDIENCE`)
+  to move or merge them into an album more people see. `useWiderAudience()` asks the editor in the server's words and
+  sends the change again with `widerAudience`; every move and merge goes through it.
 - **Photo edits** (`PhotoEditor`): turn a quarter left or right, mirror, and a crop frame (free, square, 4:3, 3:2,
   16:9, landscape or portrait as the photo is shown) dragged, resized by its handles or moved with the arrow keys
   (Shift resizes). It shows `itemPhotoEdit`'s `sourceUrl`, the preview without edits, turned and mirrored with CSS

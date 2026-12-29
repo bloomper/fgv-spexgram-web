@@ -13,6 +13,8 @@ export type ErrorCode =
   | "NOT_FOUND"
   | "BAD_REQUEST"
   | "CONFLICT"
+  /** More people would see photos of an album for participants; the change is made once it is confirmed. */
+  | "WIDER_AUDIENCE"
   | "SPEXIPEDIA_UNAVAILABLE"
   | "DIRECTORY_UNAVAILABLE"
   | "INTERNAL_ERROR";
@@ -23,6 +25,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<ErrorCode>([
   "NOT_FOUND",
   "BAD_REQUEST",
   "CONFLICT",
+  "WIDER_AUDIENCE",
   "SPEXIPEDIA_UNAVAILABLE",
   "DIRECTORY_UNAVAILABLE",
 ]);

@@ -149,7 +149,7 @@ describe("ItemsManager", () => {
     mocks.dialogs.choose.mockResolvedValueOnce("a2");
     await userEvent.click(screen.getByRole("button", { name: "move" }));
     await waitFor(() =>
-      expect(mocks.actions.updateItemsAction).toHaveBeenCalledWith(["i1", "i2"], { albumId: "a2" }, ["a1"])
+      expect(mocks.actions.updateItemsAction).toHaveBeenCalledWith(["i1", "i2"], { albumId: "a2" }, ["a1"], false)
     );
     expect(mocks.dialogs.choose.mock.calls[0][0].items?.map((choice) => choice.id)).toEqual(["a2"]);
 
@@ -160,6 +160,29 @@ describe("ItemsManager", () => {
     expect(mocks.actions.trashItemsAction).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "trash" }));
     await waitFor(() => expect(mocks.actions.trashItemsAction).toHaveBeenCalledWith(["i1", "i2"], true, ["a1"]));
+  });
+
+  it("moves out of an album for participants to one more people see only when the editor confirms it", async () => {
+    const refused = { ok: false, code: "WIDER_AUDIENCE", message: "I Jubileum kan alla medlemmar se dem." };
+
+    manager();
+    mocks.actions.albumTitlesAction.mockResolvedValue({ ok: true, data: [{ id: "a2", title: "Jubileum", dateFrom: null }] });
+    mocks.dialogs.choose.mockResolvedValue("a2");
+    await selectFirstTwo();
+    mocks.actions.updateItemsAction.mockResolvedValueOnce(refused);
+    mocks.dialogs.confirm.mockResolvedValueOnce(false);
+    await userEvent.click(screen.getByRole("button", { name: "move" }));
+    await waitFor(() => expect(mocks.dialogs.confirm).toHaveBeenCalled());
+    expect(mocks.dialogs.confirm.mock.calls[0][0].description).toContain("I Jubileum kan alla medlemmar se dem.");
+    expect(mocks.actions.updateItemsAction).toHaveBeenCalledTimes(1);
+    expect(mocks.toast.error).not.toHaveBeenCalled();
+
+    mocks.actions.updateItemsAction.mockResolvedValueOnce(refused);
+    await userEvent.click(screen.getByRole("button", { name: "move" }));
+    await waitFor(() =>
+      expect(mocks.actions.updateItemsAction).toHaveBeenLastCalledWith(["i1", "i2"], { albumId: "a2" }, ["a1"], true)
+    );
+    await waitFor(() => expect(mocks.toast.success).toHaveBeenCalledWith("moved"));
   });
 
   it("edits one item's fields and position, and makes it the cover", async () => {

@@ -434,7 +434,7 @@
       "sectionText": "För ett tillfälle som kommit in som flera album: bilderna och filmerna i de andra albumen flyttas hit. Album om samma spex föreslås, och du kan söka efter vilket album som helst.",
       "button": "Slå ihop med andra album…",
       "title": "Slå ihop med andra album",
-      "text": "Bilderna och filmerna i de valda albumen flyttas hit och behåller sin synlighet (filerna ligger kvar). Det här albumet får de datum, den plats och de spex det saknar. De andra albumen läggs i papperskorgen och kan återställas.",
+      "text": "Bilderna och filmerna i de valda albumen flyttas hit och behåller sin synlighet (filerna ligger kvar). Det här albumet får de datum, den plats och de spex det saknar (inga spex om det är för medverkande). De andra albumen läggs i papperskorgen och kan återställas.",
       "items": "{count, plural, one {# bild} other {# bilder}}",
       "unpublished": "Opublicerat",
       "summary": "{albums, plural, one {Ett album} other {# album}} med {items, plural, one {# bild eller film} other {# bilder och filmer}} slås ihop med det här.",
@@ -470,6 +470,11 @@
     "saved": "Synligheten är ändrad",
     "skipped": "{count, plural, one {# bild eller film} other {# bilder och filmer}} behöll sin synlighet, eftersom en öppen anmälan döljer dem.",
     "participantsNeedSpex": "Välj först ett spex för albumet."
+  },
+  "WiderAudience": {
+    "title": "Visa för fler?",
+    "question": "Vill du flytta dem ändå?",
+    "confirm": "Flytta och visa för fler"
   },
   "BulkPublish": {
     "title": "Publicera album",
@@ -547,7 +552,7 @@
     "moveNew": "Nytt album…",
     "splitTitle": "{count, plural, one {Flytta # bild eller film till ett nytt album} other {Flytta # bilder och filmer till ett nytt album}}",
     "splitLabel": "Titel på det nya albumet",
-    "splitText": "Det nya albumet blir opublicerat, om samma spex, på samma datum och plats. Minst en bild eller film måste vara kvar i det här albumet.",
+    "splitText": "Det nya albumet blir opublicerat (för de medverkande, om det här albumet är det), om samma spex, på samma datum och plats. Minst en bild eller film måste vara kvar i det här albumet.",
     "splitDefault": "{title} – del 2",
     "splitConfirm": "Skapa och flytta",
     "splitDone": "{count, plural, one {# bild eller film flyttades} other {# bilder och filmer flyttades}} till det nya albumet",
