@@ -79,10 +79,21 @@ test.describe("Contributions", () => {
       .filter({ hasText: "Kräftskivan 1975" })
       .getByRole("button", { name: "Avvisa" })
       .click();
-    await expect(page.getByRole("alertdialog")).toContainText("Albumet läggs i papperskorgen");
-    await page.getByRole("alertdialog").getByRole("button", { name: "Avvisa" }).click();
-    await page.getByRole("dialog").getByLabel("Meddelande (valfritt)").fill("Det finns redan ett album");
-    await page.getByRole("dialog").getByRole("button", { name: "Skicka" }).click();
+
+    const question = page.getByRole("alertdialog", { name: "Avvisa förslaget?" });
+
+    await expect(question).toContainText("Albumet läggs i papperskorgen");
+    await question.getByRole("button", { name: "Avbryt" }).click();
+    await expect(question).toBeHidden();
+    expect((await mock.state()).suggestions.at(-1)?.status).toBe("OPEN");
+
+    // The message is optional
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "Kräftskivan 1975" })
+      .getByRole("button", { name: "Avvisa" })
+      .click();
+    await question.getByRole("button", { name: "Avvisa" }).click();
     await expect(page.getByText("Förslaget är avvisat")).toBeVisible();
 
     expect((await mock.state()).albums.find((album) => album.title === "Kräftskivan 1975")?.trashedAt).toBeTruthy();

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ContributionReview, SuggestionReview } from "@/components/manage/review.client";
 import { dialogs as makeDialogs, item } from "./fixtures";
@@ -27,6 +27,17 @@ const contributions = [
   item("c2", { originalFileName: "b.jpg" }),
   item("c3", { album: null }),
 ];
+
+/** Answers the dialog asking for a rejection, with a message to the member when given. */
+const answerRejection = async (button: string, message?: string) => {
+  const dialog = within(await screen.findByRole("alertdialog"));
+
+  if (message) {
+    await userEvent.type(dialog.getByLabelText("message"), message);
+  }
+  await userEvent.click(dialog.getByRole("button", { name: button }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+};
 
 describe("ContributionReview", () => {
   beforeEach(() => {
@@ -57,14 +68,22 @@ describe("ContributionReview", () => {
     await waitFor(() => expect(mocks.toast.error).toHaveBeenCalledWith("Fel"));
   });
 
-  it("rejects with a message once confirmed", async () => {
+  it("rejects with or without a message, and not when cancelled", async () => {
     render(<ContributionReview items={contributions} />);
-    mocks.dialogs.confirm.mockResolvedValueOnce(false);
     await userEvent.click(screen.getAllByRole("button", { name: "reject" })[0]);
+    await answerRejection("cancel", "Ångrar mig");
     expect(mocks.actions.reviewContributionsAction).not.toHaveBeenCalled();
 
+    // The message is optional, and one written before cancelling is gone
     await userEvent.click(screen.getAllByRole("button", { name: "reject" })[0]);
-    await waitFor(() => expect(mocks.actions.reviewContributionsAction).toHaveBeenCalledWith(["c1"], false, "Svar"));
+    await answerRejection("reject");
+    await waitFor(() => expect(mocks.actions.reviewContributionsAction).toHaveBeenCalledWith(["c1"], false, null));
+
+    await userEvent.click(screen.getAllByRole("button", { name: "reject" })[1]);
+    await answerRejection("reject", "Svar");
+    await waitFor(() =>
+      expect(mocks.actions.reviewContributionsAction).toHaveBeenLastCalledWith(["c2"], false, "Svar")
+    );
   });
 
   it("corrects the photographer before accepting", async () => {
@@ -121,12 +140,13 @@ describe("SuggestionReview", () => {
     await waitFor(() => expect(mocks.actions.reviewSuggestionAction).toHaveBeenCalledWith("s1", true, null));
     await waitFor(() => expect(mocks.toast.success).toHaveBeenCalledWith("suggestionAccepted"));
 
-    mocks.dialogs.confirm.mockResolvedValueOnce(false);
     await userEvent.click(screen.getAllByRole("button", { name: "reject" })[1]);
+    await answerRejection("cancel");
     expect(mocks.actions.reviewSuggestionAction).toHaveBeenCalledTimes(1);
 
     mocks.actions.reviewSuggestionAction.mockResolvedValueOnce({ ok: false, message: "Fel" });
     await userEvent.click(screen.getAllByRole("button", { name: "reject" })[1]);
+    await answerRejection("reject", "Svar");
     await waitFor(() => expect(mocks.actions.reviewSuggestionAction).toHaveBeenLastCalledWith("s2", false, "Svar"));
     await waitFor(() => expect(mocks.toast.error).toHaveBeenCalledWith("Fel"));
   });

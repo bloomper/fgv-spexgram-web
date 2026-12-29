@@ -182,7 +182,7 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   and the original as uploaded and makes the thumbnails in a while: the item says `editPending` meanwhile and then gets
   new addresses (`<asset>.<revision>`), which `mergeShown` takes over those already shown (`sameFile`). Originals and
   zips stay as uploaded; videos are not edited.
-- **Review** (`/manage/contributions`): contributions per album (accept, accept and edit, reject with a message), with
+- **Review** (`/manage/contributions`): contributions per album (accept, accept and edit, reject with an optional message, `useRejection`), with
   the photographer (the contributor's name by default) shown and editable, and album suggestions (rejecting one puts
   its album in the trash; publishing its album in another way accepts it).
 - **Open reports win over bulk changes**: `albumSetVisibility` and `itemsUpdate` leave items an open _I am in it_
