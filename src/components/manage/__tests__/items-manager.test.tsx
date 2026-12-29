@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
     updateItemAction: vi.fn(),
     updateItemsAction: vi.fn(),
   },
+  enqueue: vi.fn(),
   dialogs: undefined as unknown as ReturnType<typeof makeDialogs>,
 }));
 
@@ -22,6 +23,10 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }
 vi.mock("sonner", () => ({ toast: mocks.toast }));
 vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: mocks.track }));
 vi.mock("@/app/(app)/manage/actions.server", () => mocks.actions);
+vi.mock("@/components/upload/uploads.client", () => ({
+  ACCEPTED_FILES: "image/*",
+  useUploads: () => ({ enqueue: mocks.enqueue }),
+}));
 vi.mock("@bloomper/fgv-web-ui/shell/dialogs", () => ({ useDialogs: () => mocks.dialogs }));
 
 const items = [
@@ -39,6 +44,7 @@ const manager = (props: Partial<Parameters<typeof ItemsManager>[0]> = {}) =>
       items={items}
       coverId="i2"
       spexflixUrl="https://spexflix"
+      maxBytes={1000}
       {...props}
     />
   );
@@ -183,6 +189,28 @@ describe("ItemsManager", () => {
       expect(mocks.actions.updateItemsAction).toHaveBeenLastCalledWith(["i1", "i2"], { albumId: "a2" }, ["a1"], true)
     );
     await waitFor(() => expect(mocks.toast.success).toHaveBeenCalledWith("moved"));
+  });
+
+  it("replaces an item's file through the uploads once it is confirmed", async () => {
+    const file = new File(["x"], "ny.jpg", { type: "image/jpeg" });
+
+    manager({ openItem: items[0] });
+    mocks.dialogs.confirm.mockResolvedValueOnce(false);
+    await userEvent.upload(screen.getByTestId("replace-file"), file);
+    await waitFor(() => expect(mocks.dialogs.confirm).toHaveBeenCalled());
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+
+    await userEvent.upload(screen.getByTestId("replace-file"), file);
+    await waitFor(() =>
+      expect(mocks.enqueue).toHaveBeenCalledWith([file], {
+        albumId: "a1",
+        albumTitle: "Nobel 1975",
+        mode: "replace",
+        itemId: "i1",
+        maxBytes: 1000,
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "editTitle" })).not.toBeInTheDocument());
   });
 
   it("edits one item's fields and position, and makes it the cover", async () => {

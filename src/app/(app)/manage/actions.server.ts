@@ -17,6 +17,7 @@ import {
   getAlbumTitles,
   getItemPhotoEdit,
   itemEditPhoto,
+  itemReplaceFile,
   searchMergeCandidates,
   itemsDelete,
   itemsRestore,
@@ -31,7 +32,7 @@ import { type ActionResult, toActionResult } from "@/lib/graphql.server";
 import type { AlbumInput, ItemInput, ItemsInput, PhotoEditInput, ReportOutcome, Visibility } from "@/gql/graphql";
 import { withPolicyAction } from "@/utils/route.server";
 import { Policies } from "@/utils/policy.server";
-import { ID } from "@/utils/ids";
+import { ID, UPLOAD_ID } from "@/utils/ids";
 
 /** An item's own visibility; only an album is for participants. */
 const VISIBILITIES: ReadonlySet<string> = new Set(["UNPUBLISHED", "MEMBERS", "PUBLIC"]);
@@ -308,6 +309,21 @@ export async function editPhotoAction(
       mirrored: Boolean(edit.mirrored),
       crop: crop && { x: crop.x, y: crop.y, width: crop.width, height: crop.height },
     });
+    changed([albumId]);
+    revalidatePath(`/items/${id}`);
+    return null;
+  });
+}
+
+/** Replaces an item's file with a finished tus upload; Immich processes it again, and the old file is deleted. */
+export async function replaceFileAction(id: string, albumId: string, uploadId: string): Promise<ActionResult<null>> {
+  requireId(id);
+  requireId(albumId);
+  if (!UPLOAD_ID.test(uploadId)) {
+    throw new Error("Invalid upload");
+  }
+  return editor(async () => {
+    await itemReplaceFile(id, uploadId);
     changed([albumId]);
     revalidatePath(`/items/${id}`);
     return null;

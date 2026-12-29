@@ -373,6 +373,8 @@
     "queued": "Waiting",
     "uploading": "Uploading, {percent} %",
     "adding": "Adding to the album…",
+    "replacing": "Replacing the file…",
+    "replaced": "The file has been replaced, processing",
     "failed": "The upload failed",
     "tooLarge": "The file is too large",
     "created": "Added, processing",
@@ -557,6 +559,10 @@
     "splitConfirm": "Create and move",
     "splitDone": "{count, plural, one {# photo or video was moved} other {# photos and videos were moved}} to the new album",
     "editPhoto": "Rotate and crop",
+    "replaceFile": "Replace the file…",
+    "replaceTitle": "Replace the file?",
+    "replaceText": "{file} replaces the file, and the old file is deleted with its edits. The caption, photographer and visibility are kept, but the date and position are read from the new file. The photo or video is shown again once it has been processed.",
+    "replace": "Replace",
     "editPending": "The edits are being saved – the thumbnails are being made again."
   },
   "PhotoEditor": {

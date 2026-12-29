@@ -152,6 +152,7 @@ export default async function ManageAlbumPage({
             coverId={album.cover?.id}
             spexflixUrl={spexflixUrl}
             openItem={openItem}
+            maxBytes={data.limits.maxUploadBytes}
           />
           <Pager
             page={page}

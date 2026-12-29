@@ -308,6 +308,39 @@ test.describe("Editing", () => {
     expect(await inMembersAlbum()).toHaveLength(6);
   });
 
+  test("an editor replaces an item's file, which is processed again", async ({ page, loginAs, mock }) => {
+    const row = (name: string) => page.getByTestId("upload-row").filter({ hasText: name });
+    const replaceWith = async (file: { name: string; mimeType: string; buffer: Buffer }) => {
+      await page.goto(`/manage/albums/${ids.publicAlbum}?item=${ids.publicItem}`);
+
+      const chooser = page.waitForEvent("filechooser");
+
+      await page.getByRole("dialog").getByRole("button", { name: "Ersätt filen…" }).click();
+      await (await chooser).setFiles(file);
+
+      const question = page.getByRole("alertdialog", { name: "Ersätta filen?" });
+
+      await expect(question).toContainText(file.name);
+      await question.getByRole("button", { name: "Ersätt", exact: true }).click();
+      await expect(page.getByRole("dialog")).toBeHidden();
+    };
+
+    await loginAs("editor");
+    await replaceWith({ name: "lista.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+    await expect(row("lista.txt")).toContainText("Filen togs inte emot: Filtypen stöds inte");
+
+    await replaceWith(photo("retuscherad.jpg"));
+    await expect(row("retuscherad.jpg")).toContainText("Filen är ersatt, bearbetas");
+    await expect(page.getByTestId("managed-item").filter({ hasText: "Finalen med hela ensemblen" })).toContainText(
+      "Bearbetas"
+    );
+    expect((await mock.state()).items.find((item) => item.id === ids.publicItem)).toMatchObject({
+      originalFileName: "retuscherad.jpg",
+      caption: "Finalen med hela ensemblen",
+      status: "PROCESSING",
+    });
+  });
+
   test("the change log lists the editor's changes", async ({ page, loginAs }) => {
     await loginAs("editor");
     await page.goto(`/manage/albums/${ids.membersAlbum}`);

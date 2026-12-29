@@ -156,12 +156,13 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   then to `addUploadsAction`: `itemsAdd` for editors on `/manage/albums/[id]`, `contributionsAdd` for members on
   `/albums/[id]/contribute`. The result per file is CREATED, DUPLICATE (with a link to the existing item and the album's title when
   the uploader may see them, else only "already in the archive") or REJECTED (Immich's message). Files over `limits.maxUploadBytes` are refused before they are sent;
-  `SpexflixHint` points long videos to Spexflix. Only the album's own page is refreshed when an upload lands, and
+  `SpexflixHint` points long videos to Spexflix. With mode `replace` a file replaces an item's (`replaceFileAction`), from
+  the item's editor; the item is `PROCESSING` again until Immich has made its thumbnails. Only the album's own page is refreshed when an upload lands, and
   `Gallery` merges the new render into what it shows (`mergeShown`): items keep their addresses while they last and the
   viewer stays on its item, so a video playing there goes on.
 - **Editing** (`/manage/albums/[id]`, 200 items a page with `?page=`; `?item=` opens an item, also one on another page):
   drop zone, `ItemsManager` (check boxes; caption, photographer, visibility, move,
-  trash for the selection; an item's fields, position and _make cover_ in `ItemEditor`, and for a photo _Vrid och
+  trash for the selection; an item's fields, position, _make cover_ and _Ersätt filen_ in `ItemEditor`, and for a photo _Vrid och
   beskär_: `PhotoEditor`, `src/components/manage/photo-editor.client.tsx`), `VisibilityControl` (the
   confirmation says how many items visitors will see: `publicAfter()`; _Medverkande_ (`PARTICIPANTS`, albums about a
   spex only: `ALBUM_VISIBILITIES`, while items use `VISIBILITIES`) shows the album only to members the server finds
@@ -219,7 +220,7 @@ Custom events go through `track()` (`@bloomper/fgv-web-ui/shell/track`); event d
 Events: `item-download` (`original`), `item-report` (`reason`, `visitor`), `item-upload` and `contribution-upload`
 (`outcome`), `contribution-withdraw`, `contribution-review` (`accepted`, `count`), `album-suggest`, `album-create`
 (`spex`), `album-visibility` (`visibility`, `items`), `albums-publish`
-(`visibility`, `count`, `items`), `item-edit` (`rotated`, `mirrored`, `cropped`), `items-caption`, `items-credit`,
+(`visibility`, `count`, `items`), `item-edit` (`rotated`, `mirrored`, `cropped`), `item-replace`, `items-caption`, `items-credit`,
 `items-visibility`, `items-move`, `items-trash` (`count`), `unsorted-sort` (`count`, `created`), `language-change` and `theme-change`.
 
 ## Application switcher

@@ -1120,6 +1120,21 @@ const resolvers = {
     audit(persona, "EDIT", "ITEM", id, `${none ? "Ångrade redigeringen av" : "Vred, spegelvände eller beskar"} ${found.caption ?? found.originalFileName}`);
     return { itemEditPhoto: { id, editPending: true } };
   },
+  ItemReplaceFile: (persona, { id, uploadId }) => {
+    const [found] = editableItems(persona, [id]);
+    const upload = state.uploads.get(uploadId);
+
+    if (!upload || upload.offset < upload.length) {
+      throw new GraphQLError("BAD_REQUEST", "Uppladdningen är inte klar.");
+    }
+    state.uploads.delete(uploadId);
+    if (/\.txt$/i.test(upload.name)) {
+      throw new GraphQLError("BAD_REQUEST", "Filen togs inte emot: Filtypen stöds inte");
+    }
+    Object.assign(found, { status: "PROCESSING", failure: null, originalFileName: upload.name });
+    audit(persona, "UPLOAD", "ITEM", id, `Ersatte filen för ${found.caption ?? id} med ${upload.name}`);
+    return { itemReplaceFile: { id, status: found.status } };
+  },
   ItemUpdate: (persona, { id, input }) => {
     const [found] = editableItems(persona, [id]);
 
@@ -1205,7 +1220,7 @@ const resolvers = {
     });
     if (suggestion.albumId) {
       if (accept) {
-        albumById(suggestion.albumId).visibility = "MEMBERS";
+        Object.assign(albumById(suggestion.albumId), { visibility: "MEMBERS", suggestedBy: null });
       } else {
         // To the trash with what is in it; nothing is deleted
         Object.assign(albumById(suggestion.albumId), { trashedAt: new Date().toISOString(), suggestedBy: null });

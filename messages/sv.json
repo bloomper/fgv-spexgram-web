@@ -373,6 +373,8 @@
     "queued": "Väntar",
     "uploading": "Laddar upp, {percent} %",
     "adding": "Lägger till i albumet…",
+    "replacing": "Ersätter filen…",
+    "replaced": "Filen är ersatt, bearbetas",
     "failed": "Uppladdningen misslyckades",
     "tooLarge": "Filen är för stor",
     "created": "Tillagd, bearbetas",
@@ -557,6 +559,10 @@
     "splitConfirm": "Skapa och flytta",
     "splitDone": "{count, plural, one {# bild eller film flyttades} other {# bilder och filmer flyttades}} till det nya albumet",
     "editPhoto": "Vrid och beskär",
+    "replaceFile": "Ersätt filen…",
+    "replaceTitle": "Ersätta filen?",
+    "replaceText": "{file} ersätter filen, och den gamla filen raderas med sina redigeringar. Bildtext, fotograf och synlighet behålls, men datum och plats läses från den nya filen. Bilden eller filmen visas igen när den har bearbetats.",
+    "replace": "Ersätt",
     "editPending": "Redigeringen sparas – miniatyrerna görs om."
   },
   "PhotoEditor": {

@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Crop, Eye, FolderInput, ImageIcon, PenLine, Trash2, User } from "lucide-react";
+import { Crop, Eye, FileUp, FolderInput, ImageIcon, PenLine, Trash2, User } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
@@ -17,6 +17,7 @@ import { Checkbox } from "@bloomper/fgv-web-ui/ui/checkbox";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { ItemImage } from "@/components/gram/item-image.client";
 import { VisibilityBadge } from "@/components/gram/visibility-badge";
+import { ACCEPTED_FILES, useUploads } from "@/components/upload/uploads.client";
 import { PhotoEditor } from "@/components/manage/photo-editor.client";
 import { useWiderAudience } from "@/components/manage/use-wider-audience.client";
 import {
@@ -51,6 +52,7 @@ export function ItemsManager({
   coverId,
   spexflixUrl,
   openItem,
+  maxBytes,
 }: {
   albumId: string | null;
   albumTitle?: string;
@@ -59,6 +61,8 @@ export function ItemsManager({
   spexflixUrl?: string | null;
   /** An item to open at once, e.g. from its page's *Edit*; it may be on another page of the album. */
   openItem?: ManagedItem | null;
+  /** The largest file accepted, for replacing an item's file. */
+  maxBytes: number;
 }) {
   const t = useTranslations("Items");
   const v = useTranslations("Visibility");
@@ -365,6 +369,8 @@ export function ItemsManager({
         <ItemEditor
           item={editing}
           albumId={albumId}
+          albumTitle={albumTitle}
+          maxBytes={maxBytes}
           isCover={editing.id === coverId}
           onClose={() => setEditing(null)}
         />
@@ -374,28 +380,51 @@ export function ItemsManager({
 }
 
 /**
- * One item's caption, photographer, date taken and position, making it the album's cover, and for a photo turning and
- * cropping it (`PhotoEditor`).
+ * One item's caption, photographer, date taken and position, making it the album's cover, replacing its file, and for a
+ * photo turning and cropping it (`PhotoEditor`). A new file is sent with the album's other uploads, which show how far
+ * it has come and what went wrong; the item is then processed again.
  */
 function ItemEditor({
   item,
   albumId,
+  albumTitle,
+  maxBytes,
   isCover,
   onClose,
 }: {
   item: ManagedItem;
   albumId: string | null;
+  albumTitle?: string;
+  maxBytes: number;
   isCover: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("Items");
   const locale = useLocale();
   const router = useRouter();
+  const dialogs = useDialogs();
+  const { enqueue } = useUploads();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [pending, start] = useTransition();
   const [removePosition, setRemovePosition] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState(false);
   const [photoEdited, setPhotoEdited] = useState(false);
   const editable = item.type === "PHOTO" && item.status === "READY" && item.media !== null;
+
+  const replaceFile = async (file: File) => {
+    if (
+      albumId &&
+      (await dialogs.confirm({
+        title: t("replaceTitle"),
+        description: t("replaceText", { file: file.name }),
+        confirmLabel: t("replace"),
+        destructive: true,
+      }))
+    ) {
+      enqueue([file], { albumId, albumTitle: albumTitle ?? "", mode: "replace", itemId: item.id, maxBytes });
+      onClose();
+    }
+  };
 
   if (editingPhoto) {
     return (
@@ -477,6 +506,35 @@ function ItemEditor({
                 >
                   <Crop /> {t("editPhoto")}
                 </Button>
+              )}
+              {albumId && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => fileInput.current?.click()}
+                  >
+                    <FileUp /> {t("replaceFile")}
+                  </Button>
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept={ACCEPTED_FILES}
+                    className="hidden"
+                    aria-label={t("replaceFile")}
+                    data-testid="replace-file"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+
+                      event.target.value = "";
+                      if (file) {
+                        void replaceFile(file);
+                      }
+                    }}
+                  />
+                </>
               )}
               {(photoEdited || item.editPending) && (
                 <p
