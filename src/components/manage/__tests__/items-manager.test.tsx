@@ -216,6 +216,8 @@ describe("ItemsManager", () => {
   it("edits one item's fields and position, and makes it the cover", async () => {
     manager({ openItem: items[0] });
     expect(screen.getByRole("heading", { name: "editTitle" })).toBeInTheDocument();
+    // The dialog moves the focus into itself a moment after it opens, which would take it from what is being typed
+    await waitFor(() => expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement));
 
     await userEvent.clear(screen.getByLabelText("caption"));
     await userEvent.type(screen.getByLabelText("caption"), "Ny text");
