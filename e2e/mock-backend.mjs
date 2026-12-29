@@ -1000,6 +1000,13 @@ const resolvers = {
       throw new GraphQLError("BAD_REQUEST", "Bara ett album om ett spex kan visas för de medverkande. Välj ett spex först.");
     }
     a.visibility = visibility;
+    if (visibility !== "UNPUBLISHED") {
+      // Publishing accepts a member's suggestion
+      a.suggestedBy = null;
+      state.suggestions
+        .filter((s) => s.albumId === id && s.status === "OPEN")
+        .forEach((s) => Object.assign(s, { status: "ACCEPTED", handledAt: new Date().toISOString() }));
+    }
     if (items) {
       state.items
         .filter((i) => i.albumId === id && !i.trashedAt && i.contributionStatus !== "WAITING")
@@ -1160,7 +1167,9 @@ const resolvers = {
       if (accept) {
         albumById(suggestion.albumId).visibility = "MEMBERS";
       } else {
-        state.albums = state.albums.filter((a) => a.id !== suggestion.albumId);
+        // To the trash with what is in it; nothing is deleted
+        Object.assign(albumById(suggestion.albumId), { trashedAt: new Date().toISOString(), suggestedBy: null });
+        suggestion.albumId = null;
       }
     }
     return { albumSuggestionReview: { id, status: suggestion.status } };

@@ -592,7 +592,7 @@
     "rejectTitle": "Avvisa {count, plural, one {bidraget} other {# bidrag}}?",
     "rejectText": "Filerna raderas direkt.",
     "rejectSuggestionTitle": "Avvisa förslaget?",
-    "rejectSuggestionText": "Albumet raderas med sina bidrag.",
+    "rejectSuggestionText": "Albumet läggs i papperskorgen med alla bilder och filmer. En administratör kan radera det för gott.",
     "messageTitle": "Meddelande till medlemmen",
     "message": "Meddelande (valfritt)",
     "send": "Skicka",

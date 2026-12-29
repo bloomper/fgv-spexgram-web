@@ -237,8 +237,8 @@ export function ContributionReview({ items }: { items: (GalleryItem & { fileSize
 }
 
 /**
- * Members' album suggestions waiting for review: accepting publishes the album for members, rejecting deletes it with
- * its contributions.
+ * Members' album suggestions waiting for review: accepting publishes the album for members, rejecting puts it in the
+ * trash with everything in it.
  */
 export function SuggestionReview({ suggestions }: { suggestions: Suggestion[] }) {
   const t = useTranslations("Review");

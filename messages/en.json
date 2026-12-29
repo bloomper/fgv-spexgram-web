@@ -592,7 +592,7 @@
     "rejectTitle": "Reject {count, plural, one {the contribution} other {# contributions}}?",
     "rejectText": "The files are deleted at once.",
     "rejectSuggestionTitle": "Reject the suggestion?",
-    "rejectSuggestionText": "The album is deleted with its contributions.",
+    "rejectSuggestionText": "The album goes to the trash with all its photos and videos. An administrator can delete it for good.",
     "messageTitle": "Message to the member",
     "message": "Message (optional)",
     "send": "Send",
