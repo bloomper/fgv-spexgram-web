@@ -105,6 +105,8 @@ describe("Gallery", () => {
     await userEvent.click(await screen.findByRole("button", { name: "retry" }));
     await waitFor(() => expect(screen.getAllByTestId("gallery-item")).toHaveLength(4));
     expect(mocks.albumItemsAction).toHaveBeenLastCalledWith("a1", 1);
+    // The items are there a moment before the loading is over, and until then the gallery asks for no more
+    await screen.findByText(`more:${JSON.stringify({ shown: 4, total: 6 })}`);
 
     act(() => MockIntersectionObserver.instances.at(-1)!.trigger(true));
     await waitFor(() => expect(mocks.albumItemsAction).toHaveBeenCalledTimes(3));

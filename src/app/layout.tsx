@@ -6,6 +6,7 @@ import React, { Suspense } from "react";
 import Provider from "@/app/provider.client";
 import { normalizeLocale } from "@/utils/utils.server";
 import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
+import { SpexipediaAddress } from "@bloomper/fgv-web-ui/server/spexipedia-address";
 import { Umami } from "@bloomper/fgv-web-ui/server/umami";
 import enMessages from "../../messages/en.json";
 import svMessages from "../../messages/sv.json";
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </Suspense>
         <Suspense>
           <Umami />
+          <SpexipediaAddress />
         </Suspense>
       </body>
     </html>
